@@ -198,8 +198,8 @@ export const proximoPasso = (
   return null;
 };
 
-// Igual a LEMBRETE_ANALISANDO_APROVADO no agente.py: muda junto quando o Ton aprovar os textos.
-export const LEMBRETE_ANALISANDO_LIBERADO = false;
+// Igual a LEMBRETE_ANALISANDO_APROVADO no agente.py (textos aprovados em 10/12/2026): os dois mudam juntos.
+export const LEMBRETE_ANALISANDO_LIBERADO = true;
 
 export const SILENCIO = "O agente fica em silêncio: a conversa é sua.";
 
