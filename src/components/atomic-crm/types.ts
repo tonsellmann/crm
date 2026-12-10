@@ -72,6 +72,15 @@ export type Company = {
   context_links?: string[];
   nb_contacts?: number;
   nb_deals?: number;
+  // ligação com o agente de prospecção
+  lead_id?: string | null;
+  etapa?: string | null;
+  obs?: string | null;
+  retomar_em?: string | null;
+  agente_s?: string | null;
+  primeiro_contato?: string | null;
+  segundo_contato?: string | null;
+  enviar_agente?: Record<string, unknown> | null;
 } & Pick<RaRecord, "id">;
 
 export type EmailAndType = {

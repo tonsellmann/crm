@@ -42,6 +42,7 @@ import {
   CompanyInfo,
   ContextInfo,
 } from "./CompanyAside";
+import { AgenteLead } from "../agente/AgenteLead";
 import { CompanyAvatar } from "./CompanyAvatar";
 import { CompanyContactsMobile } from "./CompanyContactsMobile";
 
@@ -82,6 +83,7 @@ const CompanyShowContentMobile = () => {
             </div>
           </div>
         </div>
+        <AgenteLead record={record} />
         <CompanyInfo record={record} />
         <CompanyContactsMobile record={record} />
         <AddressInfo record={record} />

@@ -1,4 +1,4 @@
-import { Building, Truck, Users } from "lucide-react";
+import { Bot, Building, Truck, Users } from "lucide-react";
 import { FilterLiveForm, useGetIdentity, useTranslate } from "ra-core";
 import { ToggleFilterButton } from "@/components/admin/toggle-filter-button";
 import { SearchInput } from "@/components/admin/search-input";
@@ -8,6 +8,7 @@ import { useConfigurationContext } from "../root/ConfigurationContext";
 import { AccountManagerFilter } from "../sales/AccountManagerInput";
 import { getTranslatedCompanySizeLabel } from "./getTranslatedCompanySizeLabel";
 import { sizes } from "./sizes";
+import { ETAPAS } from "../agente/etapas";
 
 export const CompanyListFilter = () => {
   const { identity } = useGetIdentity();
@@ -22,6 +23,17 @@ export const CompanyListFilter = () => {
       <FilterLiveForm>
         <SearchInput source="q" />
       </FilterLiveForm>
+
+      <FilterCategory icon={<Bot className="h-4 w-4" />} label="Situação">
+        {ETAPAS.map((etapa) => (
+          <ToggleFilterButton
+            className="w-full justify-between"
+            label={etapa.label}
+            key={etapa.value}
+            value={{ etapa: etapa.value }}
+          />
+        ))}
+      </FilterCategory>
 
       <FilterCategory
         icon={<Building className="h-4 w-4" />}
