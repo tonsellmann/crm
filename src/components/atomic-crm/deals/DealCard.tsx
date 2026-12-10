@@ -62,8 +62,9 @@ export const DealCardContent = ({
                   reference="companies"
                   link={false}
                 />
-                {deal.company_id != null && " - "}
-                {deal.name}
+                {/* card do agente: o nome do negócio é o da empresa, não repete */}
+                {!deal.do_agente && deal.company_id != null && " - "}
+                {!deal.do_agente && deal.name}
               </p>
               <ReferenceField
                 source="company_id"

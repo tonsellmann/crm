@@ -137,6 +137,7 @@ export type Deal = {
   expected_closing_date: string | null;
   sales_id: Identifier;
   index: number;
+  do_agente?: boolean;
 } & Pick<RaRecord, "id">;
 
 export type DealNote = {
