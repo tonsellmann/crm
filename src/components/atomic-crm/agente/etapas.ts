@@ -1,3 +1,6 @@
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
 // Etapas do lead. A conversão para a situação que o agente entende fica no banco (agente.s_da_etapa).
 export const ETAPAS = [
   { value: "fila", label: "Na fila", grupo: "Prospecção" },
@@ -5,6 +8,21 @@ export const ETAPAS = [
   { value: "lembrete", label: "2ª mensagem enviada", grupo: "Prospecção" },
   { value: "respondeu", label: "Respondeu", grupo: "Conversa" },
   { value: "analisando", label: "Analisando", grupo: "Conversa" },
+  {
+    value: "analisando-lembrete-1",
+    label: "1º lembrete da análise",
+    grupo: "Conversa",
+  },
+  {
+    value: "analisando-lembrete-2",
+    label: "2º lembrete da análise",
+    grupo: "Conversa",
+  },
+  {
+    value: "analisando-sem-resposta",
+    label: "Estava analisando e não respondeu",
+    grupo: "Conversa",
+  },
   { value: "pediu-demo", label: "Pediu a demonstração", grupo: "Conversa" },
   { value: "demo-enviada", label: "Demonstração enviada", grupo: "Conversa" },
   {
@@ -56,23 +74,29 @@ export const ACAO_DO_AGENTE: Record<string, string> = {
   lembrete: "O agente lê a resposta e responde quando a regra deixa.",
   respondeu: "O agente não responde: avisa você quando o lead escrever.",
   analisando:
-    "O lead disse que vai analisar, sem data. O agente não responde: avisa você quando o lead escrever.",
+    "O agente não responde: avisa você quando o lead escrever. Com data escolhida, ele manda o lembrete.",
+  "analisando-lembrete-1":
+    "1º lembrete enviado. Na data do 2º, sem resposta, o agente manda o 2º." +
+    PARA_SE_ESCREVER,
+  "analisando-lembrete-2":
+    "2º lembrete enviado. Sem resposta até as 13h do próximo dia útil, o agente para de cobrar e muda a situação." +
+    PARA_SE_ESCREVER,
   retomar:
     "O agente não responde e avisa você quando o lead escrever. No dia da retomada, lembra você às 8h.",
   "demo-enviada":
-    "Sem resposta até as 13h do próximo dia útil (segunda a sábado), o agente manda o 1º lembrete." +
+    "Sem resposta até a data do 1º lembrete, o agente manda o lembrete." +
     PARA_SE_ESCREVER,
   "demo-lembrete-1":
-    "1º lembrete enviado. Sem resposta até as 13h do próximo dia útil, o agente manda o 2º." +
+    "1º lembrete enviado. Sem resposta até a data do 2º, o agente manda o 2º." +
     PARA_SE_ESCREVER,
   "demo-lembrete-2":
     "2º lembrete enviado. Sem resposta até as 13h do próximo dia útil, o agente para de cobrar e muda a situação." +
     PARA_SE_ESCREVER,
   "proposta-enviada":
-    "Sem resposta até as 13h do próximo dia útil (segunda a sábado), o agente manda o 1º lembrete." +
+    "Sem resposta até a data do 1º lembrete, o agente manda o lembrete." +
     PARA_SE_ESCREVER,
   "proposta-lembrete-1":
-    "1º lembrete enviado. Sem resposta até as 13h do próximo dia útil, o agente manda o 2º." +
+    "1º lembrete enviado. Sem resposta até a data do 2º, o agente manda o 2º." +
     PARA_SE_ESCREVER,
   "proposta-lembrete-2":
     "2º lembrete enviado. Sem resposta até as 13h do próximo dia útil, o agente para de cobrar e muda a situação." +
@@ -80,6 +104,103 @@ export const ACAO_DO_AGENTE: Record<string, string> = {
   "sem-interesse": "O agente não escreve mais para este lead.",
   "sem-whatsapp": "O agente ignora este lead.",
 };
+// Onde cada etapa aparece no funil: os lembretes ficam na coluna do assunto, marcados no card.
+export const COLUNAS_DO_FUNIL = [
+  { value: "respondeu", label: "Respondeu", etapas: ["respondeu"] },
+  {
+    value: "analisando",
+    label: "Analisando",
+    etapas: ["analisando", "analisando-lembrete-1", "analisando-lembrete-2"],
+  },
+  {
+    value: "pediu-demo",
+    label: "Pediu a demonstração",
+    etapas: ["pediu-demo"],
+  },
+  {
+    value: "demo-enviada",
+    label: "Demonstração enviada",
+    etapas: ["demo-enviada", "demo-lembrete-1", "demo-lembrete-2"],
+  },
+  {
+    value: "proposta-enviada",
+    label: "Proposta enviada",
+    etapas: ["proposta-enviada", "proposta-lembrete-1", "proposta-lembrete-2"],
+  },
+  {
+    value: "nao-respondeu",
+    label: "Não respondeu",
+    etapas: [
+      "analisando-sem-resposta",
+      "demo-sem-resposta",
+      "proposta-sem-resposta",
+    ],
+  },
+  { value: "retomar", label: "Retomar em data", etapas: ["retomar"] },
+  { value: "fechou", label: "Fechou", etapas: ["fechou"] },
+] as const;
+
+export const colunaDaEtapa = (etapa?: string | null) =>
+  COLUNAS_DO_FUNIL.find((c) =>
+    (c.etapas as readonly string[]).includes(etapa ?? ""),
+  )?.value ?? "respondeu";
+
+// Etapa ao soltar o card numa coluna. "Não respondeu" segue o assunto de onde o card veio.
+export const etapaAoSoltar = (coluna: string, etapaAtual: string) => {
+  if (coluna !== "nao-respondeu") return coluna;
+  if (etapaAtual.startsWith("analisando")) return "analisando-sem-resposta";
+  return etapaAtual.includes("demo")
+    ? "demo-sem-resposta"
+    : "proposta-sem-resposta";
+};
+
+// Etapas em que o 1º e o 2º lembrete podem ter data escolhida.
+export const ANTES_DO_1O = ["demo-enviada", "proposta-enviada", "analisando"];
+export const ANTES_DO_2O = [
+  ...ANTES_DO_1O,
+  "demo-lembrete-1",
+  "proposta-lembrete-1",
+  "analisando-lembrete-1",
+];
+
+// "qui 11/12 13:00"
+export const diaEHora = (iso?: string | null) =>
+  iso ? format(new Date(iso), "EEE dd/MM HH:mm", { locale: ptBR }) : "";
+
+// O que o card do funil mostra embaixo do nome: o próximo passo do agente ou onde o lead parou.
+export const proximoPasso = (
+  etapa: string,
+  c: {
+    lembrete1_em?: string | null;
+    lembrete2_em?: string | null;
+    retomar_em?: string | null;
+  },
+): { texto: string; atrasado?: boolean } | null => {
+  if (etapa === "retomar" && c.retomar_em)
+    return {
+      texto: `Retomar em ${dataCurta(c.retomar_em)}`,
+      atrasado: c.retomar_em < hojeNaBahia(),
+    };
+  if (etapa.endsWith("-sem-resposta")) return { texto: rotuloEtapa(etapa) };
+  if (etapa.endsWith("-lembrete-2")) return { texto: "2º lembrete enviado" };
+  if (etapa.endsWith("-lembrete-1"))
+    return {
+      texto: c.lembrete2_em
+        ? `1º enviado · 2º ${diaEHora(c.lembrete2_em)}`
+        : "1º lembrete enviado",
+    };
+  if (ANTES_DO_1O.includes(etapa))
+    return c.lembrete1_em
+      ? { texto: `1º lembrete ${diaEHora(c.lembrete1_em)}` }
+      : etapa === "analisando"
+        ? { texto: "Sem lembrete marcado" }
+        : { texto: "1º lembrete no dia útil seguinte" };
+  return null;
+};
+
+// Igual a LEMBRETE_ANALISANDO_APROVADO no agente.py: muda junto quando o Ton aprovar os textos.
+export const LEMBRETE_ANALISANDO_LIBERADO = false;
+
 export const SILENCIO = "O agente fica em silêncio: a conversa é sua.";
 
 export const rotuloEtapa = (value?: string | null) =>

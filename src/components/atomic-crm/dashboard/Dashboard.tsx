@@ -1,4 +1,5 @@
 import { AgenteCard } from "../agente/AgenteCard";
+import { ProximosLembretes } from "../agente/ProximosLembretes";
 import { Retomadas } from "../agente/Retomadas";
 import { DashboardActivityLog } from "./DashboardActivityLog";
 import { TasksList } from "./TasksList";
@@ -13,7 +14,8 @@ export const Dashboard = () => (
         <Retomadas />
       </div>
     </div>
-    <div className="md:col-span-5">
+    <div className="md:col-span-5 flex flex-col gap-6">
+      <ProximosLembretes />
       <DashboardActivityLog />
     </div>
     <div className="md:col-span-3">

@@ -1,12 +1,13 @@
 import { Draggable } from "@hello-pangea/dnd";
-import { useRedirect, RecordContextProvider } from "ra-core";
+import { useRecordContext, useRedirect, RecordContextProvider } from "ra-core";
 import { ReferenceField } from "@/components/admin/reference-field";
 import { NumberField } from "@/components/admin/number-field";
 import { Card, CardContent } from "@/components/ui/card";
 
 import { CompanyAvatar } from "../companies/CompanyAvatar";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import type { Deal } from "../types";
+import { proximoPasso } from "../agente/etapas";
+import type { Company, Deal } from "../types";
 import { formatDealCategories } from "./dealUtils";
 
 export const DealCard = ({ deal, index }: { deal: Deal; index: number }) => {
@@ -54,9 +55,9 @@ export const DealCardContent = ({
               : "shadow-sm hover:shadow-md"
           }`}
         >
-          <CardContent className="px-3 flex flex-col">
-            <div className="flex-1 flex">
-              <p className="flex-1 text-sm font-medium mb-2">
+          <CardContent className="px-3 flex flex-col gap-1.5">
+            <div className="flex gap-2 items-start">
+              <p className="flex-1 text-sm font-medium leading-snug">
                 <ReferenceField
                   source="company_id"
                   reference="companies"
@@ -74,23 +75,49 @@ export const DealCardContent = ({
                 <CompanyAvatar width={20} height={20} />
               </ReferenceField>
             </div>
-            <p className="text-xs text-muted-foreground">
-              <NumberField
-                source="amount"
-                options={{
-                  notation: "compact",
-                  style: "currency",
-                  currency,
-                  currencyDisplay: "narrowSymbol",
-                  minimumSignificantDigits: 3,
-                }}
-              />
-              {deal.amount != null && deal.categories?.length ? ", " : ""}
-              {formatDealCategories(dealCategories, deal.categories)}
-            </p>
+            {deal.do_agente ? (
+              <ReferenceField
+                source="company_id"
+                reference="companies"
+                link={false}
+              >
+                <ProximoPasso etapa={deal.stage} />
+              </ReferenceField>
+            ) : null}
+            {deal.amount > 0 || deal.categories?.length ? (
+              <p className="text-xs text-muted-foreground tabular-nums">
+                <NumberField
+                  source="amount"
+                  options={{
+                    style: "currency",
+                    currency,
+                    currencyDisplay: "narrowSymbol",
+                    maximumFractionDigits: 0,
+                  }}
+                />
+                {deal.amount > 0 && deal.categories?.length ? ", " : ""}
+                {formatDealCategories(dealCategories, deal.categories)}
+              </p>
+            ) : null}
           </CardContent>
         </Card>
       </RecordContextProvider>
     </div>
+  );
+};
+
+// Próximo passo do agente ou onde o lead parou, lido da empresa.
+const ProximoPasso = ({ etapa }: { etapa: string }) => {
+  const company = useRecordContext<Company>();
+  const passo = company ? proximoPasso(etapa, company) : null;
+  if (!passo) return null;
+  return (
+    <p
+      className={`text-xs tabular-nums ${
+        passo.atrasado ? "text-destructive" : "text-muted-foreground"
+      }`}
+    >
+      {passo.texto}
+    </p>
   );
 };

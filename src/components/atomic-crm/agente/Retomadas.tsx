@@ -46,8 +46,11 @@ export const Retomadas = () => {
                           : "text-muted-foreground shrink-0"
                       }
                     >
-                      {dataCurta(dia)}
-                      {quando ? ` (${quando})` : ""}
+                      {quando === "atrasada"
+                        ? `atrasada desde ${dataCurta(dia).slice(0, 5)}`
+                        : quando === "hoje"
+                          ? "hoje"
+                          : dataCurta(dia)}
                     </span>
                   </Link>
                   <span className="text-xs text-muted-foreground">

@@ -153,7 +153,7 @@ const DealShowContent = () => {
           </div>
 
           {record.do_agente && (
-            <div className="m-4 max-w-md">
+            <div className="m-4">
               <ReferenceField
                 source="company_id"
                 reference="companies"

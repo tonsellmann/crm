@@ -56,6 +56,8 @@ export const generateCompanies = (db: Db, size = 55): Required<Company>[] => {
       primeiro_contato: null,
       segundo_contato: null,
       enviar_agente: null,
+      lembrete1_em: null,
+      lembrete2_em: null,
     };
   });
 };

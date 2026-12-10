@@ -27,7 +27,7 @@ export const CompanyListFilter = () => {
       <FilterCategory icon={<Bot className="h-4 w-4" />} label="Situação">
         {ETAPAS.map((etapa) => (
           <ToggleFilterButton
-            className="w-full justify-between"
+            className="w-full justify-between h-auto min-h-8 py-1.5 whitespace-normal text-left"
             label={etapa.label}
             key={etapa.value}
             value={{ etapa: etapa.value }}

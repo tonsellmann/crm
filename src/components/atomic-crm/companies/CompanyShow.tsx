@@ -125,6 +125,7 @@ const CompanyShowContent = () => {
                 {record.name}
               </h5>
             </div>
+            <AgenteLead record={record} />
             <Tabs defaultValue={currentTab} onValueChange={handleTabChange}>
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="activity">
