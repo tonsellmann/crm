@@ -1,4 +1,5 @@
 import type {
+  Acompanhamento,
   Company,
   Contact,
   ContactNote,
@@ -19,5 +20,6 @@ export interface Db {
   sales: Sale[];
   tags: Tag[];
   tasks: Task[];
+  acompanhamentos: Acompanhamento[];
   configuration: Array<{ id: number; config: ConfigurationContextValue }>;
 }

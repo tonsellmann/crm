@@ -3,6 +3,7 @@ import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { AgenteCard } from "../agente/AgenteCard";
+import { Hoje } from "../agente/Hoje";
 import { Retomadas } from "../agente/Retomadas";
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => {
@@ -32,6 +33,7 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => {
 export const MobileDashboard = () => (
   <Wrapper>
     <div className="flex flex-col gap-6 mt-1">
+      <Hoje />
       <AgenteCard />
       <Retomadas />
       <DashboardActivityLog />

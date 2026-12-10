@@ -20,8 +20,10 @@ import {
   ANTES_DO_1O,
   ANTES_DO_2O,
   ETAPAS,
+  ETAPAS_COM_DATA,
   GRUPOS,
   LEMBRETE_ANALISANDO_LIBERADO,
+  RETOMADA_LIBERADA,
   SILENCIO,
   dataCurta,
   rotuloEtapa,
@@ -182,7 +184,11 @@ export const AgenteLead = ({ record }: { record: Company }) => {
               className="text-xs text-muted-foreground mt-3"
               htmlFor="agente-retomar"
             >
-              Retomar em
+              {etapa === "vai-fechar"
+                ? "Vai fechar em"
+                : etapa === "interesse-futuro"
+                  ? "Voltar a falar em"
+                  : "Lembrar você em"}
             </label>
             <Input
               id="agente-retomar"
@@ -195,6 +201,21 @@ export const AgenteLead = ({ record }: { record: Company }) => {
                   salvar({ retomar_em: retomar || null });
               }}
             />
+            {ETAPAS_COM_DATA.includes(etapa) ? (
+              <p
+                className={`text-xs ${record.retomar_em && RETOMADA_LIBERADA[etapa] ? "text-muted-foreground" : "text-amber-600 dark:text-amber-400"}`}
+              >
+                {!record.retomar_em
+                  ? "Escolha a data: sem ela, o agente não sabe quando chamar."
+                  : RETOMADA_LIBERADA[etapa]
+                    ? "Nesse dia o agente escreve a partir das 9h."
+                    : "O texto da mensagem ainda espera sua aprovação: até lá, o agente só lembra você às 8h desse dia."}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Nesse dia, às 8h, o agente lembra você no WhatsApp.
+              </p>
+            )}
           </div>
           <div className="flex flex-col gap-1">
             <label

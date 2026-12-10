@@ -1,0 +1,15 @@
+import { expect, test } from "vitest";
+import { cnpjValido, cpfValido, problema } from "./contrato";
+test("documentos", () => {
+  expect(cpfValido("529.982.247-25")).toBe(true);
+  expect(cpfValido("529.982.247-24")).toBe(false);
+  expect(cpfValido("111.111.111-11")).toBe(false);
+  expect(cnpjValido("11.222.333/0001-81")).toBe(true);
+  expect(cnpjValido("11.222.333/0001-80")).toBe(false);
+  expect(cnpjValido("12.ABC.345/01DE-35")).toBe(true);
+  expect(cnpjValido("12.abc.345/01de-35")).toBe(true);
+  expect(cnpjValido("12.ABC.345/01DE-34")).toBe(false);
+  expect(problema("cep", "45650-000", true)).toBe("");
+  expect(problema("uf", "Bahia", true)).not.toBe("");
+  expect(problema("complemento", "", false)).toBe("");
+});

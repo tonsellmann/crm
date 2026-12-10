@@ -96,6 +96,15 @@ export const generateContacts = (db: Db, size = 500): Required<Contact>[] => {
       sales_id: company.sales_id!,
       nb_tasks: 0,
       linkedin_url: null,
+      servico: null,
+      valor_mensal: null,
+      vencimento: null,
+      link_aprovacao: null,
+      itens_semana: [],
+      contrato_token: crypto.randomUUID(),
+      contrato_tipo: null,
+      dados_contrato: null,
+      contrato_em: null,
     };
   });
 };

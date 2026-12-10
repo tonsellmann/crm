@@ -56,13 +56,36 @@ export const ETAPAS = [
     label: "Recebeu a proposta e não respondeu",
     grupo: "Conversa",
   },
-  { value: "retomar", label: "Retomar em data", grupo: "Conversa" },
-  { value: "fechou", label: "Fechou", grupo: "Encerrados" },
+  { value: "vai-fechar", label: "Vai fechar em data", grupo: "Conversa" },
+  { value: "interesse-futuro", label: "Interesse futuro", grupo: "Conversa" },
+  { value: "fechou", label: "Em produção", grupo: "Clientes" },
+  {
+    value: "esperando-aprovacao",
+    label: "Esperando aprovação",
+    grupo: "Clientes",
+  },
+  { value: "entregue", label: "Entregue", grupo: "Clientes" },
   { value: "sem-interesse", label: "Sem interesse", grupo: "Encerrados" },
-  { value: "sem-whatsapp", label: "Sem WhatsApp", grupo: "Encerrados" },
+  {
+    value: "sem-whatsapp",
+    label: "Sem WhatsApp ou número errado",
+    grupo: "Encerrados",
+  },
 ] as const;
 
-export const GRUPOS = ["Prospecção", "Conversa", "Encerrados"] as const;
+export const GRUPOS = [
+  "Prospecção",
+  "Conversa",
+  "Clientes",
+  "Encerrados",
+] as const;
+
+// Igual a APROVADO no agente.py: com false, o agente guarda a data e avisa você, mas não escreve sozinho.
+export const RETOMADA_LIBERADA: Record<string, boolean> = {
+  "vai-fechar": false,
+  "interesse-futuro": false,
+};
+export const ETAPAS_COM_DATA = ["vai-fechar", "interesse-futuro"];
 
 const PARA_SE_ESCREVER =
   " Se o lead escrever, o agente não cobra e avisa você.";
@@ -72,17 +95,27 @@ export const ACAO_DO_AGENTE: Record<string, string> = {
   fila: "O agente manda a 1ª mensagem no próximo lote.",
   enviada: "O agente lê a resposta e responde quando a regra deixa.",
   lembrete: "O agente lê a resposta e responde quando a regra deixa.",
-  respondeu: "O agente não responde: avisa você quando o lead escrever.",
+  respondeu:
+    "Conversa com pessoa: o agente não responde, avisa você. Se o lead recusar, ele agradece sozinho.",
   analisando:
     "O agente não responde: avisa você quando o lead escrever. Com data escolhida, ele manda o lembrete.",
+  "pediu-demo":
+    "Quando você mandar o link da demonstração na conversa, o agente muda para Demonstração enviada e começa os lembretes.",
+  "vai-fechar":
+    "No dia marcado, a partir das 9h, o agente chama para fechar e passa para Proposta enviada. Se o lead escrever antes, ele avisa você.",
+  "interesse-futuro":
+    "No dia marcado, a partir das 9h, o agente oferece de novo a demonstração. Se o lead escrever antes, ele avisa você.",
+  fechou:
+    "Cliente: o agente não escreve. Serviço, mensalidade e acompanhamento ficam na página do cliente.",
+  "esperando-aprovacao":
+    "Site pronto, esperando o cliente aprovar. O agente não escreve.",
+  entregue: "Serviço entregue. O agente não escreve.",
   "analisando-lembrete-1":
     "1º lembrete enviado. Na data do 2º, sem resposta, o agente manda o 2º." +
     PARA_SE_ESCREVER,
   "analisando-lembrete-2":
     "2º lembrete enviado. Sem resposta até as 13h do próximo dia útil, o agente para de cobrar e muda a situação." +
     PARA_SE_ESCREVER,
-  retomar:
-    "O agente não responde e avisa você quando o lead escrever. No dia da retomada, lembra você às 8h.",
   "demo-enviada":
     "Sem resposta até a data do 1º lembrete, o agente manda o lembrete." +
     PARA_SE_ESCREVER,
@@ -103,6 +136,21 @@ export const ACAO_DO_AGENTE: Record<string, string> = {
     PARA_SE_ESCREVER,
   "sem-interesse": "O agente não escreve mais para este lead.",
   "sem-whatsapp": "O agente ignora este lead.",
+};
+
+// Cada coluna do funil é também uma lista no WhatsApp (o agente mantém as duas iguais).
+export const LISTA_NO_WHATSAPP: Record<string, string> = {
+  respondeu: "Respondeu",
+  analisando: "Analisando",
+  "pediu-demo": "Interessado",
+  "demo-enviada": "Demo enviada",
+  "proposta-enviada": "Proposta enviada",
+  "nao-respondeu": "Não respondeu",
+  "vai-fechar": "Vai fechar",
+  "interesse-futuro": "Interesse futuro",
+  fechou: "Fechado",
+  "esperando-aprovacao": "Esperando aprovação",
+  entregue: "Entregue",
 };
 // Onde cada etapa aparece no funil: os lembretes ficam na coluna do assunto, marcados no card.
 export const COLUNAS_DO_FUNIL = [
@@ -136,8 +184,43 @@ export const COLUNAS_DO_FUNIL = [
       "proposta-sem-resposta",
     ],
   },
-  { value: "retomar", label: "Retomar em data", etapas: ["retomar"] },
-  { value: "fechou", label: "Fechou", etapas: ["fechou"] },
+  { value: "vai-fechar", label: "Vai fechar", etapas: ["vai-fechar"] },
+  {
+    value: "interesse-futuro",
+    label: "Interesse futuro",
+    etapas: ["interesse-futuro"],
+  },
+  { value: "fechou", label: "Em produção", etapas: ["fechou"] },
+  {
+    value: "esperando-aprovacao",
+    label: "Esperando aprovação",
+    etapas: ["esperando-aprovacao"],
+  },
+  { value: "entregue", label: "Entregue", etapas: ["entregue"] },
+] as const;
+
+// Abas do funil. "Em produção" aparece nas duas: é para onde o card vai quando fecha.
+export const ABAS_DO_FUNIL = [
+  {
+    value: "vendas",
+    label: "Vendas",
+    colunas: [
+      "respondeu",
+      "analisando",
+      "pediu-demo",
+      "demo-enviada",
+      "proposta-enviada",
+      "nao-respondeu",
+      "vai-fechar",
+      "interesse-futuro",
+      "fechou",
+    ],
+  },
+  {
+    value: "clientes",
+    label: "Clientes",
+    colunas: ["fechou", "esperando-aprovacao", "entregue"],
+  },
 ] as const;
 
 export const colunaDaEtapa = (etapa?: string | null) =>
@@ -176,11 +259,13 @@ export const proximoPasso = (
     retomar_em?: string | null;
   },
 ): { texto: string; atrasado?: boolean } | null => {
-  if (etapa === "retomar" && c.retomar_em)
-    return {
-      texto: `Retomar em ${dataCurta(c.retomar_em)}`,
-      atrasado: c.retomar_em < hojeNaBahia(),
-    };
+  if (ETAPAS_COM_DATA.includes(etapa))
+    return c.retomar_em
+      ? {
+          texto: `${etapa === "vai-fechar" ? "Fecha" : "Voltar a falar"} em ${dataCurta(c.retomar_em)}`,
+          atrasado: c.retomar_em < hojeNaBahia(),
+        }
+      : { texto: "Sem data marcada", atrasado: true };
   if (etapa.endsWith("-sem-resposta")) return { texto: rotuloEtapa(etapa) };
   if (etapa.endsWith("-lembrete-2")) return { texto: "2º lembrete enviado" };
   if (etapa.endsWith("-lembrete-1"))

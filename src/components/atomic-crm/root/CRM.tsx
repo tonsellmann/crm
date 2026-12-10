@@ -1,3 +1,4 @@
+import FormularioContrato from "../clientes/FormularioContrato";
 import type {
   CoreAdminProps,
   AuthProvider,
@@ -254,6 +255,10 @@ const DesktopAdmin = (
           element={<ForgotPasswordPage />}
         />
         <Route path={OAuthConsentPage.path} element={<OAuthConsentPage />} />
+        <Route
+          path={FormularioContrato.path}
+          element={<FormularioContrato />}
+        />
       </CustomRoutes>
 
       <CustomRoutes>
@@ -329,6 +334,10 @@ const MobileAdmin = (
             element={<ForgotPasswordPage />}
           />
           <Route path={OAuthConsentPage.path} element={<OAuthConsentPage />} />
+          <Route
+            path={FormularioContrato.path}
+            element={<FormularioContrato />}
+          />
         </CustomRoutes>
         <CustomRoutes>
           <Route

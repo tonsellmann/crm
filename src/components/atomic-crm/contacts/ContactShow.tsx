@@ -33,6 +33,7 @@ import { Avatar } from "./Avatar";
 import { ContactAside } from "./ContactAside";
 import { useTrackRecentContact } from "./useRecentContacts";
 import { MobileBackButton } from "../misc/MobileBackButton";
+import { ClienteServico } from "../clientes/ClienteServico";
 
 export const ContactShow = (props: ShowBaseProps = {}) => {
   const isMobile = useIsMobile();
@@ -218,7 +219,8 @@ const ContactShowContentMobile = () => {
           </TabsContent>
 
           <TabsContent value="details" className="mt-4">
-            <div className="space-y-6">
+            <ClienteServico record={record} />
+            <div className="mt-6 space-y-6">
               <div>
                 <h3 className="text-lg font-semibold">
                   {translate("resources.notes.fields.status")}
@@ -313,6 +315,8 @@ const ContactShowContent = () => {
                 </ReferenceField>
               </div>
             </div>
+            <ClienteServico record={record} />
+            <h3 className="mt-6 border-t pt-4 font-semibold">Anotações</h3>
             <InfiniteListBase
               resource="contact_notes"
               filter={{ contact_id: record.id }}

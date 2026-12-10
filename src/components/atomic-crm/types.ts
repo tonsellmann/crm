@@ -114,6 +114,25 @@ export type Contact = {
   phone_jsonb: PhoneNumberAndType[];
   nb_tasks?: number;
   company_name?: string;
+  // cliente (10/12/2026): serviço recorrente e dados do contrato
+  servico?: string | null;
+  valor_mensal?: number | null;
+  vencimento?: number | null;
+  link_aprovacao?: string | null;
+  itens_semana?: string[];
+  contrato_token?: string;
+  contrato_tipo?: "cpf" | "cnpj" | null;
+  dados_contrato?: Record<string, string> | null;
+  contrato_em?: string | null;
+} & Pick<RaRecord, "id">;
+
+// Uma linha por cliente e semana (segunda-feira).
+export type Acompanhamento = {
+  contact_id: Identifier;
+  semana: string;
+  feitos: Record<string, boolean>;
+  link?: string | null;
+  notas?: string | null;
 } & Pick<RaRecord, "id">;
 
 export type ContactNote = {

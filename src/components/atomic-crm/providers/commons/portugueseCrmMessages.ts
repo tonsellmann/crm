@@ -264,7 +264,7 @@ export const portugueseCrmMessages = {
         linkedin_url: "LinkedIn",
         phone_number: "Telefone",
         created_at: "Criada em",
-        nb_contacts: "Número de contatos",
+        nb_contacts: "Número de clientes",
         revenue: "Faturamento",
         sector: "Segmento",
         size: "Porte",
@@ -286,7 +286,7 @@ export const portugueseCrmMessages = {
         title: "Importar empresas",
       },
       field_categories: {
-        contact: "Contato",
+        contact: "Cliente",
         additional_info: "Informações adicionais",
         address: "Endereço",
         context: "Contexto",
@@ -300,8 +300,8 @@ export const portugueseCrmMessages = {
       added_on: "Adicionada em %{date}",
       followed_by: "Acompanhada por %{name}",
       followed_by_you: "Acompanhada por você",
-      no_contacts: "Nenhum contato",
-      nb_contacts: "%{smart_count} contato |||| %{smart_count} contatos",
+      no_contacts: "Nenhum cliente",
+      nb_contacts: "%{smart_count} cliente |||| %{smart_count} clientes",
       nb_deals: "%{smart_count} negócio |||| %{smart_count} negócios",
       sizes: {
         one_employee: "1 funcionário",
@@ -317,8 +317,8 @@ export const portugueseCrmMessages = {
       },
     },
     contacts: {
-      name: "Contato |||| Contatos",
-      forcedCaseName: "Contato",
+      name: "Cliente |||| Clientes",
+      forcedCaseName: "Cliente",
       field_categories: {
         background_info: "Histórico",
         identity: "Identificação",
@@ -342,17 +342,17 @@ export const portugueseCrmMessages = {
         sales_id: "Responsável",
       },
       action: {
-        add: "Adicionar contato",
-        add_first: "Adicione seu primeiro contato",
-        create: "Criar contato",
-        edit: "Editar contato",
+        add: "Adicionar cliente",
+        add_first: "Adicione seu primeiro cliente",
+        create: "Criar cliente",
+        edit: "Editar cliente",
         export_vcard: "Exportar para vCard",
-        new: "Novo contato",
-        show: "Ver contato",
+        new: "Novo cliente",
+        show: "Ver cliente",
       },
       autocomplete: {
         create_item: "Criar %{item}",
-        create_label: "Digite para criar um contato",
+        create_label: "Digite para criar um cliente",
       },
       background: {
         last_activity_on: "Última atividade em %{date}",
@@ -364,11 +364,11 @@ export const portugueseCrmMessages = {
       position_at: "%{title} na",
       position_at_company: "%{title} na %{company}",
       empty: {
-        description: "Sua lista de contatos está vazia.",
-        title: "Nenhum contato encontrado",
+        description: "Sua lista de clientes está vazia.",
+        title: "Nenhum cliente encontrado",
       },
       import: {
-        title: "Importar contatos",
+        title: "Importar clientes",
       },
       inputs: {
         genders: {
@@ -383,41 +383,41 @@ export const portugueseCrmMessages = {
         },
       },
       list: {
-        error_loading: "Erro ao carregar os contatos",
+        error_loading: "Erro ao carregar os clientes",
       },
       show: {
-        error_loading: "Erro ao carregar o contato",
+        error_loading: "Erro ao carregar o cliente",
       },
       bulk_tag: {
         action: "Etiquetar",
         back: "Voltar às etiquetas",
         create_description:
-          "Crie uma etiqueta e aplique nos contatos selecionados.",
+          "Crie uma etiqueta e aplique nos clientes selecionados.",
         description:
-          "Escolha uma etiqueta ou crie uma nova para os contatos selecionados.",
+          "Escolha uma etiqueta ou crie uma nova para os clientes selecionados.",
         empty:
-          "Nenhuma etiqueta ainda. Crie uma para os contatos selecionados.",
-        error: "Não foi possível etiquetar os contatos",
+          "Nenhuma etiqueta ainda. Crie uma para os clientes selecionados.",
+        error: "Não foi possível etiquetar os clientes",
         removed:
-          "Etiqueta removida de %{smart_count} contato |||| Etiqueta removida de %{smart_count} contatos",
+          "Etiqueta removida de %{smart_count} cliente |||| Etiqueta removida de %{smart_count} clientes",
         success:
-          "Etiqueta aplicada em %{smart_count} contato |||| Etiqueta aplicada em %{smart_count} contatos",
-        title: "Etiquetar contatos",
+          "Etiqueta aplicada em %{smart_count} cliente |||| Etiqueta aplicada em %{smart_count} clientes",
+        title: "Etiquetar clientes",
       },
       merge: {
-        action: "Juntar com outro contato",
-        confirm: "Juntar contatos",
-        current_contact: "Contato atual (será excluído)",
-        description: "Junte este contato com outro.",
-        error: "Não foi possível juntar os contatos",
+        action: "Juntar com outro cliente",
+        confirm: "Juntar clientes",
+        current_contact: "Cliente atual (será excluído)",
+        description: "Junte este cliente com outro.",
+        error: "Não foi possível juntar os clientes",
         merging: "Juntando...",
         no_additional_data: "Nada a mais para juntar",
-        select_target: "Escolha o contato para juntar",
-        success: "Contatos juntados",
-        target_contact: "Contato que fica",
-        title: "Juntar contato",
+        select_target: "Escolha o cliente para juntar",
+        success: "Clientes juntados",
+        target_contact: "Cliente que fica",
+        title: "Juntar cliente",
         warning_description:
-          "Todos os dados vão para o segundo contato. Não dá para desfazer.",
+          "Todos os dados vão para o segundo cliente. Não dá para desfazer.",
         warning_title: "Atenção: ação sem volta",
         what_will_be_merged: "O que será juntado:",
       },
@@ -434,9 +434,9 @@ export const portugueseCrmMessages = {
       },
       hot: {
         empty_change_status:
-          'Mude a situação de um contato adicionando uma nota e clicando em "mostrar opções".',
-        empty_hint: 'Os contatos "quentes" aparecem aqui.',
-        title: "Contatos quentes",
+          'Mude a situação de um cliente adicionando uma nota e clicando em "mostrar opções".',
+        empty_hint: 'Os clientes "quentes" aparecem aqui.',
+        title: "Clientes quentes",
       },
     },
     deals: {
@@ -445,7 +445,7 @@ export const portugueseCrmMessages = {
         name: "Nome",
         description: "Descrição",
         company_id: "Empresa",
-        contact_ids: "Contatos",
+        contact_ids: "Clientes",
         categories: "Categorias",
         amount: "Valor",
         expected_closing_date: "Previsão de fechamento",
@@ -497,7 +497,7 @@ export const portugueseCrmMessages = {
         status: "Situação",
         date: "Data",
         attachments: "Anexos",
-        contact_id: "Contato",
+        contact_id: "Cliente",
         deal_id: "Negócio",
       },
       action: {
@@ -573,7 +573,7 @@ export const portugueseCrmMessages = {
         text: "Descrição",
         due_date: "Prazo",
         type: "Tipo",
-        contact_id: "Contato",
+        contact_id: "Cliente",
         due_short: "prazo",
       },
       action: {
@@ -597,7 +597,7 @@ export const portugueseCrmMessages = {
         edit_for: "Editar tarefa de %{name}",
       },
       empty: "Nenhuma tarefa ainda",
-      empty_list_hint: "As tarefas dos seus contatos aparecem aqui.",
+      empty_list_hint: "As tarefas dos seus clientes aparecem aqui.",
       filters: {
         later: "Mais tarde",
         overdue: "Atrasadas",
@@ -723,7 +723,7 @@ export const portugueseCrmMessages = {
     },
     search: {
       title: "Buscar",
-      placeholder: "Buscar contatos, empresas, negócios, tarefas e notas...",
+      placeholder: "Buscar clientes, empresas, negócios, tarefas e notas...",
       hint: "Digite pelo menos %{min} letras para buscar",
       recent_contacts: "Vistos recentemente",
       empty: "Nada encontrado",
@@ -731,11 +731,11 @@ export const portugueseCrmMessages = {
       untitled_result: "(sem título)",
       show_more: "Mostrar mais",
       groups: {
-        contacts: "Contatos",
+        contacts: "Clientes",
         companies: "Empresas",
         deals: "Negócios",
         tasks: "Tarefas",
-        contact_notes: "Notas de contatos",
+        contact_notes: "Notas de clientes",
         deal_notes: "Notas de negócios",
       },
     },

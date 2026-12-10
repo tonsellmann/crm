@@ -1,8 +1,10 @@
 import { DragDropContext, type OnDragEndResponder } from "@hello-pangea/dnd";
-import { useDataProvider, useListContext, useNotify } from "ra-core";
+import { useDataProvider, useListContext, useNotify, useStore } from "ra-core";
 import { useEffect, useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import {
+  ABAS_DO_FUNIL,
   COLUNAS_DO_FUNIL,
   colunaDaEtapa,
   etapaAoSoltar,
@@ -26,6 +28,14 @@ export const DealListContent = () => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const [colunas, setColunas] = useState<DealsPorColuna>(() => agrupar([]));
+  const [aba, setAba] = useStore<string>("funil.aba", "vendas");
+  const abaAtual =
+    ABAS_DO_FUNIL.find((a) => a.value === aba) ?? ABAS_DO_FUNIL[0];
+  // "Em produção" conta só na aba Clientes
+  const naAba = (a: (typeof ABAS_DO_FUNIL)[number]) =>
+    a.colunas
+      .filter((c) => c !== "fechou" || a.value === "clientes")
+      .reduce((n, c) => n + (colunas[c]?.length ?? 0), 0);
 
   useEffect(() => {
     if (data) setColunas(agrupar(data));
@@ -60,8 +70,22 @@ export const DealListContent = () => {
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
+      <Tabs value={abaAtual.value} onValueChange={(v) => setAba(String(v))}>
+        <TabsList className="mb-3">
+          {ABAS_DO_FUNIL.map((a) => (
+            <TabsTrigger key={a.value} value={a.value} className="gap-1.5">
+              {a.label}
+              <span className="text-xs tabular-nums text-muted-foreground">
+                {naAba(a)}
+              </span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       <div className="flex gap-3 overflow-x-auto pb-4">
-        {COLUNAS_DO_FUNIL.map((c) => (
+        {COLUNAS_DO_FUNIL.filter((c) =>
+          (abaAtual.colunas as readonly string[]).includes(c.value),
+        ).map((c) => (
           <DealColumn
             key={c.value}
             coluna={c.value}
