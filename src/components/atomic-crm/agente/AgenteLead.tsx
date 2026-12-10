@@ -1,4 +1,4 @@
-import { useNotify, useUpdate } from "ra-core";
+import { useNotify, useRefresh, useUpdate } from "ra-core";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,6 +27,7 @@ import {
 export const AgenteLead = ({ record }: { record: Company }) => {
   const [update, { isPending }] = useUpdate();
   const notify = useNotify();
+  const refresh = useRefresh();
   const [obs, setObs] = useState(record.obs ?? "");
   const [retomar, setRetomar] = useState(record.retomar_em ?? "");
   useEffect(() => setObs(record.obs ?? ""), [record.obs]);
@@ -39,7 +40,10 @@ export const AgenteLead = ({ record }: { record: Company }) => {
       { id: record.id, data, previousData: record },
       {
         mutationMode: "pessimistic",
-        onSuccess: () => notify("Salvo. O agente recebe em até 1 minuto."),
+        onSuccess: () => {
+          notify("Salvo. O agente recebe em até 1 minuto.");
+          refresh(); // o card do funil muda de coluna junto
+        },
         onError: () =>
           notify("Não consegui salvar. Tente de novo.", { type: "error" }),
       },

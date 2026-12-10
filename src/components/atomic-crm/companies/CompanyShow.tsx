@@ -287,7 +287,7 @@ const DealsIterator = () => {
                 <div className="text-sm text-muted-foreground">
                   {findDealLabel(dealStages, deal.stage)}
                   {deal.amount != null &&
-                    `, ${deal.amount.toLocaleString("en-US", {
+                    `, ${deal.amount.toLocaleString("pt-BR", {
                       notation: "compact",
                       style: "currency",
                       currency,

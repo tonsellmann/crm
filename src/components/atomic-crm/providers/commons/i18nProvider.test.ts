@@ -6,8 +6,9 @@ afterEach(() => {
 });
 
 describe("i18nProvider", () => {
-  it("registers en and fr locales", () => {
+  it("registers pt-BR, en and fr locales", () => {
     expect(i18nProvider.getLocales?.()).toEqual([
+      { locale: "pt-BR", name: "Português" },
       { locale: "en", name: "English" },
       { locale: "fr", name: "Français" },
     ]);
@@ -19,10 +20,19 @@ describe("i18nProvider", () => {
     expect(i18nProvider.translate("crm.language")).toBe("Langue");
   });
 
-  it("falls back to english for unknown locales", async () => {
+  it("falls back to portuguese for unknown locales", async () => {
     await i18nProvider.changeLocale("es");
 
-    expect(i18nProvider.translate("crm.language")).toBe("Language");
+    expect(i18nProvider.translate("crm.language")).toBe("Idioma");
+  });
+
+  it("translates react-admin and crm keys in portuguese", async () => {
+    await i18nProvider.changeLocale("pt-BR");
+
+    expect(i18nProvider.translate("ra.action.save")).toBe("Salvar");
+    expect(i18nProvider.translate("resources.deals.fields.amount")).toBe(
+      "Valor",
+    );
   });
 
   it("uses customized password reset overrides for en and fr", async () => {
@@ -45,21 +55,12 @@ describe("i18nProvider", () => {
     );
   });
 
-  it("uses browser french locale when available", () => {
+  it("always starts in portuguese, whatever the browser language", () => {
     vi.stubGlobal("navigator", {
-      language: "fr-FR",
-      languages: ["fr-FR", "en-US"],
+      language: "en-US",
+      languages: ["en-US", "fr-FR"],
     });
 
-    expect(getInitialLocale()).toBe("fr");
-  });
-
-  it("falls back to english when browser locale is unsupported", () => {
-    vi.stubGlobal("navigator", {
-      language: "es-ES",
-      languages: ["es-ES", "pt-BR"],
-    });
-
-    expect(getInitialLocale()).toBe("en");
+    expect(getInitialLocale()).toBe("pt-BR");
   });
 });

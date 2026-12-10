@@ -20,11 +20,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 
+import { AgenteLead } from "../agente/AgenteLead";
 import { CompanyAvatar } from "../companies/CompanyAvatar";
 import { NoteCreate } from "../notes/NoteCreate";
 import { NotesIterator } from "../notes/NotesIterator";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import type { Deal } from "../types";
+import type { Company, Deal } from "../types";
 import { ContactList } from "./ContactList";
 import {
   findDealLabel,
@@ -117,7 +118,7 @@ const DealShowContent = () => {
                   {translate("resources.deals.fields.amount")}
                 </span>
                 <span className="text-sm">
-                  {record.amount.toLocaleString("en-US", {
+                  {record.amount.toLocaleString("pt-BR", {
                     notation: "compact",
                     style: "currency",
                     currency,
@@ -139,15 +140,29 @@ const DealShowContent = () => {
               </div>
             )}
 
-            <div className="flex flex-col mr-10">
-              <span className="text-xs text-muted-foreground tracking-wide">
-                {translate("resources.deals.fields.stage")}
-              </span>
-              <span className="text-sm">
-                {findDealLabel(dealStages, record.stage)}
-              </span>
-            </div>
+            {!record.do_agente && (
+              <div className="flex flex-col mr-10">
+                <span className="text-xs text-muted-foreground tracking-wide">
+                  {translate("resources.deals.fields.stage")}
+                </span>
+                <span className="text-sm">
+                  {findDealLabel(dealStages, record.stage)}
+                </span>
+              </div>
+            )}
           </div>
+
+          {record.do_agente && (
+            <div className="m-4 max-w-md">
+              <ReferenceField
+                source="company_id"
+                reference="companies"
+                link={false}
+              >
+                <AgenteDaEmpresa />
+              </ReferenceField>
+            </div>
+          )}
 
           {!!record.contact_ids?.length && (
             <div className="m-4">
@@ -192,6 +207,12 @@ const DealShowContent = () => {
       </div>
     </>
   );
+};
+
+// Negócio criado pelo agente: a situação muda direto aqui, sem abrir a edição.
+const AgenteDaEmpresa = () => {
+  const company = useRecordContext<Company>();
+  return company ? <AgenteLead record={company} /> : null;
 };
 
 const ArchivedTitle = () => {

@@ -68,7 +68,7 @@ export const DealsPipeline = () => {
           secondaryText={(deal) =>
             deal.amount == null
               ? findDealLabel(dealStages, deal.stage)
-              : `${deal.amount.toLocaleString("en-US", {
+              : `${deal.amount.toLocaleString("pt-BR", {
                   notation: "compact",
                   style: "currency",
                   currency,

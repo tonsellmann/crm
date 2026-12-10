@@ -76,12 +76,7 @@ const DealMiscInputs = () => {
         optionValue="value"
         helperText={false}
       />
-      <NumberInput
-        source="amount"
-        defaultValue={0}
-        helperText={false}
-        validate={required()}
-      />
+      <NumberInput source="amount" defaultValue={0} helperText={false} />
       <DateInput
         validate={validateClosingDate}
         source="expected_closing_date"

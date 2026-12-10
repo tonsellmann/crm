@@ -8,7 +8,7 @@ import lightModeLogo from "./logos/logo_atomic_crm_light.svg";
 export const defaultDarkModeLogo = darkModeLogo;
 export const defaultLightModeLogo = lightModeLogo;
 
-export const defaultCurrency = "USD";
+export const defaultCurrency = "BRL";
 
 export const defaultTitle = "Atomic CRM";
 
@@ -38,30 +38,30 @@ export const defaultDealStages = [
 export const defaultDealPipelineStatuses = ["won"];
 
 export const defaultDealCategories = [
-  { value: "other", label: "Other" },
+  { value: "other", label: "Outro" },
   { value: "copywriting", label: "Copywriting" },
-  { value: "print-project", label: "Print project" },
-  { value: "ui-design", label: "UI Design" },
-  { value: "website-design", label: "Website design" },
+  { value: "print-project", label: "Material impresso" },
+  { value: "ui-design", label: "Design de interface" },
+  { value: "website-design", label: "Site" },
 ];
 
 export const defaultNoteStatuses = [
-  { value: "cold", label: "Cold", color: "#7dbde8" },
-  { value: "warm", label: "Warm", color: "#e8cb7d" },
-  { value: "hot", label: "Hot", color: "#e88b7d" },
-  { value: "in-contract", label: "In Contract", color: "#a4e87d" },
+  { value: "cold", label: "Frio", color: "#7dbde8" },
+  { value: "warm", label: "Morno", color: "#e8cb7d" },
+  { value: "hot", label: "Quente", color: "#e88b7d" },
+  { value: "in-contract", label: "Com contrato", color: "#a4e87d" },
 ];
 
 export const defaultTaskTypes = [
-  { value: "none", label: "None" },
-  { value: "email", label: "Email" },
-  { value: "demo", label: "Demo" },
-  { value: "lunch", label: "Lunch" },
-  { value: "meeting", label: "Meeting" },
-  { value: "follow-up", label: "Follow-up" },
-  { value: "thank-you", label: "Thank you" },
-  { value: "ship", label: "Ship" },
-  { value: "call", label: "Call" },
+  { value: "none", label: "Nenhum" },
+  { value: "email", label: "E-mail" },
+  { value: "demo", label: "Demonstração" },
+  { value: "lunch", label: "Almoço" },
+  { value: "meeting", label: "Reunião" },
+  { value: "follow-up", label: "Retorno" },
+  { value: "thank-you", label: "Agradecimento" },
+  { value: "ship", label: "Entrega" },
+  { value: "call", label: "Ligação" },
 ];
 
 export const defaultConfiguration: ConfigurationContextValue = {
