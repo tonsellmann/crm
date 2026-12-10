@@ -4,6 +4,7 @@ export const ETAPAS = [
   { value: "enviada", label: "1ª mensagem enviada", grupo: "Prospecção" },
   { value: "lembrete", label: "2ª mensagem enviada", grupo: "Prospecção" },
   { value: "respondeu", label: "Respondeu", grupo: "Conversa" },
+  { value: "analisando", label: "Analisando", grupo: "Conversa" },
   { value: "pediu-demo", label: "Pediu a demonstração", grupo: "Conversa" },
   { value: "demo-enviada", label: "Demonstração enviada", grupo: "Conversa" },
   {
@@ -54,6 +55,8 @@ export const ACAO_DO_AGENTE: Record<string, string> = {
   enviada: "O agente lê a resposta e responde quando a regra deixa.",
   lembrete: "O agente lê a resposta e responde quando a regra deixa.",
   respondeu: "O agente não responde: avisa você quando o lead escrever.",
+  analisando:
+    "O lead disse que vai analisar, sem data. O agente não responde: avisa você quando o lead escrever.",
   retomar:
     "O agente não responde e avisa você quando o lead escrever. No dia da retomada, lembra você às 8h.",
   "demo-enviada":
