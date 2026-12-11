@@ -173,11 +173,11 @@ const FormularioContrato = () => {
                 <div className="grid gap-4 sm:grid-cols-2">
                   {campos.map((c) => {
                     const largo = ![
-                      "uf",
                       "cep",
                       "numero",
-                      "complemento",
-                      "rg",
+                      "bairro",
+                      "cidade",
+                      "uf",
                     ].includes(c.k);
                     return (
                       <div

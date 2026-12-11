@@ -26,19 +26,16 @@ const ENDERECO: Campo[] = [
   // rua e número separados (pedido do Ton em 10/12/2026); a chave continua "endereco" por causa do banco
   { k: "endereco", label: "Rua", obrigatorio: true, auto: "address-line1" },
   { k: "numero", label: "Número", obrigatorio: true },
-  { k: "complemento", label: "Complemento", auto: "address-line2" },
   { k: "bairro", label: "Bairro", obrigatorio: true },
   { k: "cidade", label: "Cidade", obrigatorio: true, auto: "address-level2" },
   { k: "uf", label: "Estado (UF)", obrigatorio: true, auto: "address-level1" },
 ];
 
+// Só o que é obrigatório para o contrato (pedido do Ton em 10/12/2026: sem campos opcionais).
 export const CAMPOS: Record<"cpf" | "cnpj", Campo[]> = {
   cpf: [
     { k: "nome", label: "Nome completo", obrigatorio: true, auto: "name" },
     { k: "cpf", label: "CPF", obrigatorio: true, numerico: true },
-    { k: "rg", label: "RG" },
-    { k: "estado_civil", label: "Estado civil" },
-    { k: "profissao", label: "Profissão" },
     ...ENDERECO,
   ],
   cnpj: [
@@ -48,7 +45,6 @@ export const CAMPOS: Record<"cpf" | "cnpj", Campo[]> = {
       obrigatorio: true,
       auto: "organization",
     },
-    { k: "nome_fantasia", label: "Nome fantasia" },
     { k: "cnpj", label: "CNPJ", obrigatorio: true },
     {
       k: "representante",
@@ -61,7 +57,6 @@ export const CAMPOS: Record<"cpf" | "cnpj", Campo[]> = {
       obrigatorio: true,
       numerico: true,
     },
-    { k: "representante_cargo", label: "Cargo do representante" },
     ...ENDERECO,
   ],
 };
