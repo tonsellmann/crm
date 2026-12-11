@@ -26,7 +26,7 @@ type Resumo = {
   contatos_24h: number;
 };
 
-const LIMITE_24H = 40; // limite de primeiros contatos do agente (AGENTE-AWS.md)
+const LIMITE_24H = 45; // limite de primeiros contatos do agente (AGENTE-AWS.md)
 
 const minutos = (iso?: string | null) =>
   iso

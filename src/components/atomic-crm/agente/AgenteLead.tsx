@@ -1,4 +1,4 @@
-import { useNotify, useRefresh, useUpdate } from "ra-core";
+import { useGetList, useNotify, useRefresh, useUpdate } from "ra-core";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/select";
 
 import { AsideSection } from "../misc/AsideSection";
-import type { Company } from "../types";
+import type { Company, Deal } from "../types";
+import { Contrato } from "../clientes/SecaoContrato";
 import {
   ACAO_DO_AGENTE,
   ANTES_DO_1O,
@@ -73,180 +74,229 @@ export const AgenteLead = ({ record }: { record: Company }) => {
     );
 
   return (
-    <AsideSection title="Agente de prospecção">
-      <div className="@container">
-        <div className="grid gap-x-6 gap-y-4 @xl:grid-cols-2">
-          <div className="flex flex-col gap-1">
-            <label
-              className="text-xs text-muted-foreground"
-              htmlFor="agente-etapa"
-            >
-              Situação
-            </label>
-            <Select
-              value={record.etapa ?? ""}
-              onValueChange={(v) => {
-                if (typeof v === "string" && v && v !== record.etapa)
-                  salvar({ etapa: v });
-              }}
-            >
-              <SelectTrigger
-                id="agente-etapa"
-                className="w-full"
-                disabled={isPending}
+    <>
+      <AsideSection title="Agente de prospecção">
+        <div className="@container">
+          <div className="grid gap-x-6 gap-y-4 @xl:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <label
+                className="text-xs text-muted-foreground"
+                htmlFor="agente-etapa"
               >
-                <SelectValue>
-                  {(v: string | null) => rotuloEtapa(v)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {GRUPOS.map((grupo) => (
-                  <SelectGroup key={grupo}>
-                    <SelectLabel>{grupo}</SelectLabel>
-                    {ETAPAS.filter((e) => e.grupo === grupo).map((e) => (
-                      <SelectItem key={e.value} value={e.value}>
-                        {e.label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                ))}
-              </SelectContent>
-            </Select>
-            {record.etapa ? (
-              <p className="text-xs text-muted-foreground">
-                {ACAO_DO_AGENTE[record.etapa] ?? SILENCIO}
-              </p>
-            ) : null}
+                Situação
+              </label>
+              <Select
+                value={record.etapa ?? ""}
+                onValueChange={(v) => {
+                  if (typeof v === "string" && v && v !== record.etapa)
+                    salvar({ etapa: v });
+                }}
+              >
+                <SelectTrigger
+                  id="agente-etapa"
+                  className="w-full"
+                  disabled={isPending}
+                >
+                  <SelectValue>
+                    {(v: string | null) => rotuloEtapa(v)}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {GRUPOS.map((grupo) => (
+                    <SelectGroup key={grupo}>
+                      <SelectLabel>{grupo}</SelectLabel>
+                      {ETAPAS.filter((e) => e.grupo === grupo).map((e) => (
+                        <SelectItem key={e.value} value={e.value}>
+                          {e.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  ))}
+                </SelectContent>
+              </Select>
+              {record.etapa ? (
+                <p className="text-xs text-muted-foreground">
+                  {ACAO_DO_AGENTE[record.etapa] ?? SILENCIO}
+                </p>
+              ) : null}
 
-            {etapa && ANTES_DO_2O.includes(etapa) ? (
-              <div className="mt-3 flex flex-col gap-2 rounded-md border p-3">
-                {ANTES_DO_1O.includes(etapa) ? (
+              {etapa && ANTES_DO_2O.includes(etapa) ? (
+                <div className="mt-3 flex flex-col gap-2 rounded-md border p-3">
+                  {ANTES_DO_1O.includes(etapa) ? (
+                    <div className="flex flex-col gap-1">
+                      <label
+                        className="text-xs text-muted-foreground"
+                        htmlFor="agente-lembrete1"
+                      >
+                        1º lembrete em
+                      </label>
+                      <Input
+                        id="agente-lembrete1"
+                        type="datetime-local"
+                        value={lembrete1}
+                        disabled={isPending}
+                        onChange={(e) => setLembrete1(e.target.value)}
+                        onBlur={() => {
+                          if (lembrete1 !== paraCampo(record.lembrete1_em))
+                            salvar({ lembrete1_em: doCampo(lembrete1) });
+                        }}
+                      />
+                    </div>
+                  ) : null}
                   <div className="flex flex-col gap-1">
                     <label
                       className="text-xs text-muted-foreground"
-                      htmlFor="agente-lembrete1"
+                      htmlFor="agente-lembrete2"
                     >
-                      1º lembrete em
+                      2º lembrete em
                     </label>
                     <Input
-                      id="agente-lembrete1"
+                      id="agente-lembrete2"
                       type="datetime-local"
-                      value={lembrete1}
+                      value={lembrete2}
                       disabled={isPending}
-                      onChange={(e) => setLembrete1(e.target.value)}
+                      onChange={(e) => setLembrete2(e.target.value)}
                       onBlur={() => {
-                        if (lembrete1 !== paraCampo(record.lembrete1_em))
-                          salvar({ lembrete1_em: doCampo(lembrete1) });
+                        if (lembrete2 !== paraCampo(record.lembrete2_em))
+                          salvar({ lembrete2_em: doCampo(lembrete2) });
                       }}
                     />
                   </div>
-                ) : null}
-                <div className="flex flex-col gap-1">
-                  <label
-                    className="text-xs text-muted-foreground"
-                    htmlFor="agente-lembrete2"
-                  >
-                    2º lembrete em
-                  </label>
-                  <Input
-                    id="agente-lembrete2"
-                    type="datetime-local"
-                    value={lembrete2}
-                    disabled={isPending}
-                    onChange={(e) => setLembrete2(e.target.value)}
-                    onBlur={() => {
-                      if (lembrete2 !== paraCampo(record.lembrete2_em))
-                        salvar({ lembrete2_em: doCampo(lembrete2) });
-                    }}
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {ANTES_DO_1O.includes(etapa) && !record.lembrete1_em
-                    ? etapa === "analisando"
-                      ? "Sem data, o agente não manda lembrete. "
-                      : "Sem data, o 1º sai às 13h do dia útil seguinte à mudança de situação. "
-                    : ""}
-                  O 2º vem sozinho para o dia útil seguinte ao 1º. O agente
-                  envia de segunda a sábado até as 18h; sem resposta, a situação
-                  muda no dia útil seguinte ao 2º.
-                </p>
-                {etapa.startsWith("analisando") &&
-                !LEMBRETE_ANALISANDO_LIBERADO ? (
-                  <p className="text-xs text-amber-600 dark:text-amber-400">
-                    Os textos do lembrete da análise ainda esperam sua
-                    aprovação: até lá, o agente guarda as datas e não envia.
+                  <p className="text-xs text-muted-foreground">
+                    {ANTES_DO_1O.includes(etapa) && !record.lembrete1_em
+                      ? etapa === "analisando"
+                        ? "Sem data, o agente não manda lembrete. "
+                        : "Sem data, o 1º sai às 13h do dia útil seguinte à mudança de situação. "
+                      : ""}
+                    O 2º vem sozinho para o dia útil seguinte ao 1º. O agente
+                    envia de segunda a sábado até as 18h; sem resposta, a
+                    situação muda no dia útil seguinte ao 2º.
                   </p>
-                ) : null}
-              </div>
-            ) : null}
+                  {etapa.startsWith("analisando") &&
+                  !LEMBRETE_ANALISANDO_LIBERADO ? (
+                    <p className="text-xs text-amber-600 dark:text-amber-400">
+                      Os textos do lembrete da análise ainda esperam sua
+                      aprovação: até lá, o agente guarda as datas e não envia.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
 
-            <label
-              className="text-xs text-muted-foreground mt-3"
-              htmlFor="agente-retomar"
-            >
-              {etapa === "vai-fechar"
-                ? "Vai fechar em"
-                : etapa === "interesse-futuro"
-                  ? "Voltar a falar em"
-                  : "Lembrar você em"}
-            </label>
-            <Input
-              id="agente-retomar"
-              type="date"
-              value={retomar}
-              disabled={isPending}
-              onChange={(e) => setRetomar(e.target.value)}
-              onBlur={() => {
-                if (retomar !== (record.retomar_em ?? ""))
-                  salvar({ retomar_em: retomar || null });
-              }}
-            />
-            {ETAPAS_COM_DATA.includes(etapa) ? (
-              <p
-                className={`text-xs ${record.retomar_em && RETOMADA_LIBERADA[etapa] ? "text-muted-foreground" : "text-amber-600 dark:text-amber-400"}`}
+              <label
+                className="text-xs text-muted-foreground mt-3"
+                htmlFor="agente-retomar"
               >
-                {!record.retomar_em
-                  ? "Escolha a data: sem ela, o agente não sabe quando chamar."
-                  : RETOMADA_LIBERADA[etapa]
-                    ? "Nesse dia o agente escreve a partir das 9h."
-                    : "O texto da mensagem ainda espera sua aprovação: até lá, o agente só lembra você às 8h desse dia."}
-              </p>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                Nesse dia, às 8h, o agente lembra você no WhatsApp.
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1">
-            <label
-              className="text-xs text-muted-foreground"
-              htmlFor="agente-obs"
-            >
-              Observação
-            </label>
-            <Textarea
-              id="agente-obs"
-              rows={7}
-              value={obs}
-              disabled={isPending}
-              onChange={(e) => setObs(e.target.value)}
-              onBlur={() => {
-                if (obs !== (record.obs ?? "")) salvar({ obs: obs || null });
-              }}
-            />
+                {etapa === "vai-fechar"
+                  ? "Vai fechar em"
+                  : etapa === "interesse-futuro"
+                    ? "Voltar a falar em"
+                    : "Lembrar você em"}
+              </label>
+              <Input
+                id="agente-retomar"
+                type="date"
+                value={retomar}
+                disabled={isPending}
+                onChange={(e) => setRetomar(e.target.value)}
+                onBlur={() => {
+                  if (retomar !== (record.retomar_em ?? ""))
+                    salvar({ retomar_em: retomar || null });
+                }}
+              />
+              {ETAPAS_COM_DATA.includes(etapa) ? (
+                <p
+                  className={`text-xs ${record.retomar_em && RETOMADA_LIBERADA[etapa] ? "text-muted-foreground" : "text-amber-600 dark:text-amber-400"}`}
+                >
+                  {!record.retomar_em
+                    ? "Escolha a data: sem ela, o agente não sabe quando chamar."
+                    : RETOMADA_LIBERADA[etapa]
+                      ? "Nesse dia o agente escreve a partir das 9h."
+                      : "O texto da mensagem ainda espera sua aprovação: até lá, o agente só lembra você às 8h desse dia."}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Nesse dia, às 8h, o agente lembra você no WhatsApp.
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-1">
+              <label
+                className="text-xs text-muted-foreground"
+                htmlFor="agente-obs"
+              >
+                Observação
+              </label>
+              <Textarea
+                id="agente-obs"
+                rows={7}
+                value={obs}
+                disabled={isPending}
+                onChange={(e) => setObs(e.target.value)}
+                onBlur={() => {
+                  if (obs !== (record.obs ?? "")) salvar({ obs: obs || null });
+                }}
+              />
 
-            <div className="text-xs text-muted-foreground mt-2 flex flex-col gap-0.5">
-              {record.primeiro_contato ? (
-                <span>1ª mensagem em {dataCurta(record.primeiro_contato)}</span>
-              ) : null}
-              {record.segundo_contato ? (
-                <span>2ª mensagem em {dataCurta(record.segundo_contato)}</span>
-              ) : null}
-              {record.enviar_agente ? <span>Enviando ao agente…</span> : null}
+              <div className="text-xs text-muted-foreground mt-2 flex flex-col gap-0.5">
+                {record.primeiro_contato ? (
+                  <span>
+                    1ª mensagem em {dataCurta(record.primeiro_contato)}
+                  </span>
+                ) : null}
+                {record.segundo_contato ? (
+                  <span>
+                    2ª mensagem em {dataCurta(record.segundo_contato)}
+                  </span>
+                ) : null}
+                {record.enviar_agente ? <span>Enviando ao agente…</span> : null}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </AsideSection>
+      {record.contrato_em || !ANTES_DA_CONVERSA.includes(etapa) ? (
+        <ContratoDoLead record={record} />
+      ) : null}
+    </>
+  );
+};
+
+// Lead que ainda não conversou não precisa do formulário do contrato.
+const ANTES_DA_CONVERSA = [
+  "",
+  "fila",
+  "enviada",
+  "lembrete",
+  "sem-interesse",
+  "sem-whatsapp",
+];
+
+const ContratoDoLead = ({ record }: { record: Company }) => {
+  const { data: negocios = [] } = useGetList<Deal>("deals", {
+    filter: { company_id: record.id },
+    pagination: { page: 1, perPage: 10 },
+  });
+  return (
+    <AsideSection title="Contrato">
+      <Contrato
+        dono={record}
+        negocio={[
+          ["Empresa", record.name],
+          [
+            "Cidade",
+            [record.city, record.state_abbr].filter(Boolean).join(" - "),
+          ],
+          ["Telefone", record.phone_number],
+          ["Situação no funil", rotuloEtapa(record.etapa ?? "")],
+          ...negocios.map((d): [string, string] => [
+            "Negócio",
+            d.amount
+              ? `${d.name}: R$ ${d.amount.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
+              : d.name,
+          ]),
+          ["Anotações", record.obs],
+        ]}
+      />
     </AsideSection>
   );
 };

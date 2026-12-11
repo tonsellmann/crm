@@ -79,6 +79,10 @@ export type Company = {
   retomar_em?: string | null;
   lembrete1_em?: string | null;
   lembrete2_em?: string | null;
+  contrato_token?: string;
+  contrato_tipo?: "cpf" | "cnpj" | null;
+  dados_contrato?: Record<string, string> | null;
+  contrato_em?: string | null;
   agente_s?: string | null;
   primeiro_contato?: string | null;
   segundo_contato?: string | null;

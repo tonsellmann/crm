@@ -6,7 +6,7 @@ import {
   useRefresh,
   useUpdate,
 } from "ra-core";
-import { ChevronLeft, ChevronRight, Copy, ExternalLink, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Acompanhamento, Contact } from "../types";
 import { dataCurta } from "../agente/etapas";
 import { semanaAtual, somaDias } from "./semana";
-import { rotuloCampo } from "./contrato";
+import { Contrato } from "./SecaoContrato";
 
 const ITENS_SUGERIDOS = [
   "Conteúdo postado no link de aprovação",
@@ -57,7 +57,22 @@ export const ClienteServico = ({ record }: { record: Contact }) => (
   <>
     <Servico record={record} />
     {record.itens_semana?.length ? <Semana record={record} /> : null}
-    <Contrato record={record} />
+    <Secao titulo="Contrato">
+      <Contrato
+        dono={record}
+        negocio={[
+          ["Empresa", record.company_name],
+          ["Serviço", record.servico],
+          [
+            "Mensalidade",
+            record.valor_mensal != null
+              ? `R$ ${Number(record.valor_mensal).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
+              : null,
+          ],
+          ["Vencimento", record.vencimento ? `dia ${record.vencimento}` : null],
+        ]}
+      />
+    </Secao>
   </>
 );
 
@@ -397,73 +412,6 @@ const Semana = ({ record }: { record: Contact }) => {
           </ul>
         </details>
       ) : null}
-    </Secao>
-  );
-};
-
-const Contrato = ({ record }: { record: Contact }) => {
-  const notify = useNotify();
-  const link = `${window.location.origin}${window.location.pathname}#/contrato/${record.contrato_token}`;
-  const dados = record.dados_contrato ?? {};
-  const copiar = (texto: string, aviso: string) =>
-    navigator.clipboard
-      .writeText(texto)
-      .then(() => notify(aviso))
-      .catch(() => notify("Não consegui copiar.", { type: "error" }));
-
-  return (
-    <Secao titulo="Contrato">
-      {record.contrato_em ? (
-        <div className="mb-4 rounded-md border p-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-sm">
-              Dados recebidos em {dataCurta(record.contrato_em)} (
-              {record.contrato_tipo === "cnpj" ? "CNPJ" : "CPF"})
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                copiar(
-                  Object.entries(dados)
-                    .filter(([, v]) => v)
-                    .map(([k, v]) => `${rotuloCampo(k)}: ${v}`)
-                    .join("\n"),
-                  "Dados copiados.",
-                )
-              }
-            >
-              <Copy /> Copiar dados
-            </Button>
-          </div>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            {Object.entries(dados)
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt className="text-muted-foreground">{rotuloCampo(k)}</dt>
-                  <dd className="break-words">{v}</dd>
-                </div>
-              ))}
-          </dl>
-        </div>
-      ) : null}
-      <p className="mb-2 text-sm text-muted-foreground">
-        {record.contrato_em
-          ? "Se precisar corrigir, mande o mesmo link: o que ele enviar fica no lugar."
-          : "Na hora do contrato, mande este link. O cliente escolhe CPF ou CNPJ, preenche, e os dados aparecem aqui."}
-      </p>
-      <div className="flex gap-2">
-        <Input
-          readOnly
-          value={link}
-          aria-label="Link do formulário do contrato"
-          onFocus={(e) => e.target.select()}
-        />
-        <Button variant="outline" onClick={() => copiar(link, "Link copiado.")}>
-          <Copy /> Copiar link
-        </Button>
-      </div>
     </Secao>
   );
 };

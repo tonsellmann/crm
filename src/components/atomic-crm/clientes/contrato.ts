@@ -126,3 +126,28 @@ export const problema = (k: string, v: string, obrigatorio?: boolean) => {
 // Rótulo de cada campo, para mostrar os dados recebidos na página do cliente
 export const rotuloCampo = (k: string) =>
   [...CAMPOS.cpf, ...CAMPOS.cnpj].find((c) => c.k === k)?.label ?? k;
+
+type Par = [string, string | number | null | undefined];
+
+// Texto pronto para colar e pedir o contrato (pedido do Ton em 10/12/2026): dados do formulário e da negociação.
+export const textoParaContrato = (
+  tipo: "cpf" | "cnpj" | null | undefined,
+  dados: Record<string, string>,
+  negocio: Par[],
+) => {
+  const linhas = (pares: Par[]) =>
+    pares
+      .filter(([, v]) => v != null && String(v).trim() !== "")
+      .map(([k, v]) => `${k}: ${String(v).trim()}`);
+  return [
+    "Crie o contrato de prestação de serviço da OperaLume com os dados abaixo. Se faltar alguma informação, me pergunte antes de escrever.",
+    "",
+    tipo === "cnpj"
+      ? "Contratante (empresa, CNPJ)"
+      : "Contratante (pessoa física, CPF)",
+    ...linhas(Object.entries(dados).map(([k, v]) => [rotuloCampo(k), v])),
+    "",
+    "Negociação",
+    ...linhas(negocio),
+  ].join("\n");
+};

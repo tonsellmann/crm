@@ -58,6 +58,10 @@ export const generateCompanies = (db: Db, size = 55): Required<Company>[] => {
       enviar_agente: null,
       lembrete1_em: null,
       lembrete2_em: null,
+      contrato_token: crypto.randomUUID(),
+      contrato_tipo: null,
+      dados_contrato: null,
+      contrato_em: null,
     };
   });
 };

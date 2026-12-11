@@ -1,4 +1,5 @@
 import { ListChecks } from "lucide-react";
+import { useState } from "react";
 import { useGetList } from "ra-core";
 import { Link } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,6 +54,15 @@ export const Hoje = () => {
     filter: {},
     sort: { field: "last_seen", order: "DESC" },
     pagination: { page: 1, perPage: 300 },
+  });
+  // os dados do contrato ficam no lead (10/12/2026): avisa quem mandou o formulário nos últimos 7 dias
+  const [seteDias] = useState(() =>
+    new Date(Date.now() - 7 * 86400000).toISOString(),
+  );
+  const { data: contratos = [] } = useGetList<Company>("companies", {
+    filter: { "contrato_em@gte": seteDias },
+    sort: { field: "contrato_em", order: "DESC" },
+    pagination: { page: 1, perPage: 50 },
   });
   const { data: semanas = [] } = useGetList<Acompanhamento>("acompanhamentos", {
     filter: { semana },
@@ -178,14 +188,12 @@ export const Hoje = () => {
     {
       titulo: "Fazer o contrato",
       dica: "Os dados do formulário chegaram nos últimos 7 dias.",
-      itens: clientes
-        .filter((c) => c.contrato_em && dias(c.contrato_em) < 7)
-        .map((c) => ({
-          id: `t${c.id}`,
-          nome: `${c.first_name} ${c.last_name}`.trim(),
-          para: `/contacts/${c.id}/show`,
-          quando: `dados ${ha(dias(c.contrato_em))}`,
-        })),
+      itens: contratos.map((c) => ({
+        id: `t${c.id}`,
+        nome: c.name,
+        para: `/companies/${c.id}/show`,
+        quando: `dados ${ha(dias(c.contrato_em))}`,
+      })),
     },
   ].filter((g) => g.itens.length);
 
