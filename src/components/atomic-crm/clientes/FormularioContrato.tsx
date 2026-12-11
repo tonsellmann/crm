@@ -29,7 +29,8 @@ const FormularioContrato = () => {
     if (d.length !== 8) return setCepAviso("");
     setCepAviso("Buscando o endereço…");
     buscarCep(d).then((end) => {
-      if (!end) return setCepAviso("Não achei esse CEP. Preencha o endereço.");
+      if (!end)
+        return setCepAviso("Não achei esse CEP. Preencha os campos abaixo.");
       const usar = Object.entries(end).filter(([, v]) => v);
       setDados((atual) => {
         if ((atual.cep ?? "").replace(/\D/g, "") !== d) return atual; // o CEP mudou durante a busca
@@ -46,7 +47,7 @@ const FormularioContrato = () => {
       }));
       setCepAviso(
         end.endereco
-          ? "Endereço preenchido pelo CEP. Confira e coloque o número."
+          ? "Rua, bairro e cidade preenchidos pelo CEP. Confira e coloque o número."
           : "Cidade preenchida pelo CEP. Coloque a rua e o número.",
       );
     });
@@ -171,9 +172,13 @@ const FormularioContrato = () => {
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {campos.map((c) => {
-                    const largo = !["uf", "cep", "complemento", "rg"].includes(
-                      c.k,
-                    );
+                    const largo = ![
+                      "uf",
+                      "cep",
+                      "numero",
+                      "complemento",
+                      "rg",
+                    ].includes(c.k);
                     return (
                       <div
                         key={c.k}

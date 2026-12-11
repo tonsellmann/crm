@@ -23,12 +23,9 @@ const ENDERECO: Campo[] = [
     auto: "postal-code",
     numerico: true,
   },
-  {
-    k: "endereco",
-    label: "Endereço (rua e número)",
-    obrigatorio: true,
-    auto: "address-line1",
-  },
+  // rua e número separados (pedido do Ton em 10/12/2026); a chave continua "endereco" por causa do banco
+  { k: "endereco", label: "Rua", obrigatorio: true, auto: "address-line1" },
+  { k: "numero", label: "Número", obrigatorio: true },
   { k: "complemento", label: "Complemento", auto: "address-line2" },
   { k: "bairro", label: "Bairro", obrigatorio: true },
   { k: "cidade", label: "Cidade", obrigatorio: true, auto: "address-level2" },
