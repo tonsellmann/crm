@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { cnpjValido, cpfValido, problema, textoParaContrato } from "./contrato";
+import {
+  cnpjValido,
+  cpfValido,
+  enderecoDoCep,
+  problema,
+  textoParaContrato,
+} from "./contrato";
 test("documentos", () => {
   expect(cpfValido("529.982.247-25")).toBe(true);
   expect(cpfValido("529.982.247-24")).toBe(false);
@@ -35,4 +41,17 @@ test("texto para o contrato", () => {
   );
   expect(t).not.toContain("Complemento");
   expect(t).not.toContain("Valor");
+});
+test("endereço pelo CEP", () => {
+  expect(
+    enderecoDoCep({
+      cep: "45650-000",
+      logradouro: "",
+      bairro: "",
+      localidade: "Ilhéus",
+      uf: "BA",
+    }),
+  ).toEqual({ endereco: "", bairro: "", cidade: "Ilhéus", uf: "BA" });
+  expect(enderecoDoCep({ erro: "true" })).toBeNull();
+  expect(enderecoDoCep(null)).toBeNull();
 });

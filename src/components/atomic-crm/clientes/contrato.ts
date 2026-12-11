@@ -151,3 +151,37 @@ export const textoParaContrato = (
     ...linhas(negocio),
   ].join("\n");
 };
+
+type Endereco = {
+  endereco: string;
+  bairro: string;
+  cidade: string;
+  uf: string;
+};
+
+// Resposta do ViaCEP no formato do formulário; null se o CEP não existe.
+export const enderecoDoCep = (
+  r: Record<string, unknown> | null,
+): Endereco | null =>
+  !r || r.erro
+    ? null
+    : {
+        endereco: String(r.logradouro ?? ""),
+        bairro: String(r.bairro ?? ""),
+        cidade: String(r.localidade ?? ""),
+        uf: String(r.uf ?? ""),
+      };
+
+// ViaCEP: gratuito e sem chave (pedido do Ton em 10/12/2026). Só o CEP sai do navegador; falha vira null.
+export const buscarCep = async (cep: string) => {
+  const d = digitos(cep);
+  if (d.length !== 8) return null;
+  try {
+    const r = await fetch(`https://viacep.com.br/ws/${d}/json/`, {
+      signal: AbortSignal.timeout(6000),
+    });
+    return r.ok ? enderecoDoCep(await r.json()) : null;
+  } catch {
+    return null;
+  }
+};

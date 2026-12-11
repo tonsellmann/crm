@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { getSupabaseClient } from "../providers/supabase/supabase";
-import { CAMPOS, problema } from "./contrato";
+import { CAMPOS, buscarCep, problema } from "./contrato";
 
 type Info = { empresa: string; preenchido: boolean };
 
@@ -19,6 +19,38 @@ const FormularioContrato = () => {
   const [erroGeral, setErroGeral] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
+  const [cepAviso, setCepAviso] = useState("");
+  const doCep = useRef<Record<string, string>>({});
+
+  // CEP com 8 números: busca rua, bairro, cidade e UF. Não apaga o que a pessoa já digitou,
+  // só troca o que veio de um CEP anterior.
+  const procurarCep = (cep: string) => {
+    const d = cep.replace(/\D/g, "");
+    if (d.length !== 8) return setCepAviso("");
+    setCepAviso("Buscando o endereço…");
+    buscarCep(d).then((end) => {
+      if (!end) return setCepAviso("Não achei esse CEP. Preencha o endereço.");
+      const usar = Object.entries(end).filter(([, v]) => v);
+      setDados((atual) => {
+        if ((atual.cep ?? "").replace(/\D/g, "") !== d) return atual; // o CEP mudou durante a busca
+        const novo = { ...atual };
+        for (const [k, v] of usar)
+          if (!(atual[k] ?? "").trim() || atual[k] === doCep.current[k])
+            novo[k] = v;
+        return novo;
+      });
+      doCep.current = end;
+      setErros((e) => ({
+        ...e,
+        ...Object.fromEntries(usar.map(([k]) => [k, ""])),
+      }));
+      setCepAviso(
+        end.endereco
+          ? "Endereço preenchido pelo CEP. Confira e coloque o número."
+          : "Cidade preenchida pelo CEP. Coloque a rua e o número.",
+      );
+    });
+  };
 
   useEffect(() => {
     getSupabaseClient()
@@ -173,15 +205,16 @@ const FormularioContrato = () => {
                           aria-describedby={
                             erros[c.k] ? `erro-${c.k}` : undefined
                           }
-                          onChange={(e) =>
+                          onChange={(e) => {
                             setDados({
                               ...dados,
                               [c.k]:
                                 c.k === "uf"
                                   ? e.target.value.toUpperCase()
                                   : e.target.value,
-                            })
-                          }
+                            });
+                            if (c.k === "cep") procurarCep(e.target.value);
+                          }}
                           onBlur={() => {
                             if (!erros[c.k]) return;
                             setErros({
@@ -200,6 +233,14 @@ const FormularioContrato = () => {
                             className="text-sm text-destructive"
                           >
                             {erros[c.k]}
+                          </p>
+                        ) : null}
+                        {c.k === "cep" ? (
+                          <p
+                            aria-live="polite"
+                            className="text-sm text-muted-foreground"
+                          >
+                            {erros.cep ? "" : cepAviso}
                           </p>
                         ) : null}
                       </div>
