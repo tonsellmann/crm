@@ -1,12 +1,30 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fontes da marca OperaLume (as mesmas do site operalume.com.br), servidas pelo próprio CRM. */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./assets/fonts/archivo-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Manrope Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./assets/fonts/manrope-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", "Arial Narrow", ui-sans-serif, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -44,39 +62,45 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Cores da marca OperaLume: tinta #012642, creme #fcf7ee, ciano #05a7bc (DESIGN.md do site). */
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #fcf7ee;
+  --foreground: #012642;
+  --card: #fffdf9;
+  --card-foreground: #012642;
+  --popover: #fffdf9;
+  --popover-foreground: #012642;
+  --primary: #012642;
+  --primary-foreground: #fcf7ee;
+  --secondary: #f4ecdf;
+  --secondary-foreground: #012642;
+  --muted: #f4ecdf;
+  --muted-foreground: #4a6173;
+  --accent: #e2f1f0;
+  --accent-foreground: #012642;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --border: rgb(1 38 66 / 14%);
+  --input: rgb(1 38 66 / 22%);
+  --ring: #05a7bc;
+  --chart-1: #05a7bc;
+  --chart-2: #012642;
+  --chart-3: #f7b51a;
+  --chart-4: #f0417d;
+  --chart-5: #46b4d3;
+  --sidebar: #f4ecdf;
+  --sidebar-foreground: #012642;
+  --sidebar-primary: #012642;
+  --sidebar-primary-foreground: #fcf7ee;
+  --sidebar-accent: #e2f1f0;
+  --sidebar-accent-foreground: #012642;
+  --sidebar-border: rgb(1 38 66 / 14%);
+  --sidebar-ring: #05a7bc;
+  --marca-tinta: #012642;
+  --marca-creme: #fcf7ee;
+  --marca-ciano: #05a7bc;
+  --marca-ciano-claro: #35c3d3;
+  --marca-ciano-escuro: #007f96;
   --avatar-0: oklch(0.85 0.08 240);
   --avatar-1: oklch(0.88 0.1 340);
   --avatar-2: oklch(0.85 0.07 180);
@@ -90,37 +114,37 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #001a2f;
+  --foreground: #fcf7ee;
+  --card: #012642;
+  --card-foreground: #fcf7ee;
+  --popover: #012642;
+  --popover-foreground: #fcf7ee;
+  --primary: #05a7bc;
+  --primary-foreground: #001a2f;
+  --secondary: #0b3350;
+  --secondary-foreground: #fcf7ee;
+  --muted: #0b3350;
+  --muted-foreground: #a9b8c4;
+  --accent: #0d3a57;
+  --accent-foreground: #fcf7ee;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 15%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: rgb(252 247 238 / 12%);
+  --input: rgb(252 247 238 / 18%);
+  --ring: #35c3d3;
+  --chart-1: #35c3d3;
+  --chart-2: #fcf7ee;
+  --chart-3: #f7b51a;
+  --chart-4: #f0417d;
+  --chart-5: #46b4d3;
+  --sidebar: #012642;
+  --sidebar-foreground: #fcf7ee;
+  --sidebar-primary: #05a7bc;
+  --sidebar-primary-foreground: #001a2f;
+  --sidebar-accent: #0d3a57;
+  --sidebar-accent-foreground: #fcf7ee;
+  --sidebar-border: rgb(252 247 238 / 10%);
+  --sidebar-ring: #35c3d3;
   --avatar-0: oklch(0.35 0.12 240);
   --avatar-1: oklch(0.38 0.14 340);
   --avatar-2: oklch(0.35 0.11 180);
@@ -131,6 +155,56 @@
   --avatar-7: oklch(0.38 0.14 10);
   --avatar-8: oklch(0.4 0.11 80);
   --avatar-9: oklch(0.36 0.13 270);
+}
+
+/* Barra da marca (cabeçalho e navegação do celular): tinta nos dois modos, com os controles de dentro em creme. */
+.barra-marca {
+  --background: #012642;
+  --foreground: #fcf7ee;
+  --secondary: #012642;
+  --secondary-foreground: #fcf7ee;
+  --muted: rgb(252 247 238 / 10%);
+  --muted-foreground: #b9c6d0;
+  --accent: rgb(252 247 238 / 12%);
+  --accent-foreground: #fcf7ee;
+  --border: rgb(252 247 238 / 18%);
+  --input: rgb(252 247 238 / 22%);
+  --primary: #05a7bc;
+  --primary-foreground: #001a2f;
+  --ring: #35c3d3;
+  background-color: #012642;
+  color: #fcf7ee;
+}
+.dark .barra-marca {
+  background-color: #000f1c;
+  --background: #000f1c;
+  --secondary: #000f1c;
+  border-color: rgb(252 247 238 / 10%);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: #35c3d3;
+    color: #012642;
+  }
+  html {
+    accent-color: var(--marca-ciano);
+    caret-color: var(--marca-ciano-escuro);
+    scrollbar-color: rgb(1 38 66 / 28%) transparent;
+  }
+  .dark {
+    caret-color: var(--marca-ciano-claro);
+    scrollbar-color: rgb(252 247 238 / 22%) transparent;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 a,

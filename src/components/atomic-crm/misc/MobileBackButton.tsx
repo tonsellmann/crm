@@ -1,33 +1,27 @@
 import { useResourceContext, useCreatePath } from "ra-core";
-import { useNavigate } from "react-router";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+import { useVoltar } from "./voltar";
+
 export const MobileBackButton = (props: { resource?: string; to?: string }) => {
   const resource = useResourceContext(props);
-  const navigate = useNavigate();
   const createPath = useCreatePath();
-  const { to } = props;
-  const finalTo =
-    to ??
-    createPath({
-      resource,
-      type: "list",
-    });
+  const voltar = useVoltar(props.to ?? createPath({ resource, type: "list" }));
 
   return (
     <Button
       type="button"
       variant="ghost"
       size="icon"
-      className="rounded-full size-5 pr-2"
+      className="rounded-full size-10 -ml-2 shrink-0"
       onClick={(e) => {
         e.preventDefault();
-        navigate(finalTo);
+        voltar();
       }}
     >
       <ChevronLeft className="size-6" />
-      <span className="sr-only">Back{to ? "" : " to list"}</span>
+      <span className="sr-only">Voltar</span>
     </Button>
   );
 };

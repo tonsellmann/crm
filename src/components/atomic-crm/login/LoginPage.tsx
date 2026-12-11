@@ -91,12 +91,20 @@ export const LoginPage = (props: { redirectTo?: string }) => {
   return (
     <div className="min-h-screen flex">
       <div className="relative grid w-full lg:grid-cols-2">
-        <div className="relative hidden h-full flex-col bg-muted p-10 text-white dark:border-r lg:flex">
-          <div className="absolute inset-0 bg-zinc-900" />
-          <div className="relative z-20 flex items-center text-lg font-medium">
-            <img className="h-6 mr-2" src={darkModeLogo} alt={title} />
+        <div className="barra-marca relative hidden h-full flex-col justify-between overflow-hidden p-10 lg:flex">
+          <div className="flex items-center gap-2.5 text-xl font-bold tracking-tight [font-family:var(--font-display)]">
+            <img className="h-7" src={darkModeLogo} alt="" />
             {title}
           </div>
+          {/* o símbolo grande, cortado pela borda do painel */}
+          <img
+            className="pointer-events-none absolute -right-24 top-1/2 h-[34rem] -translate-y-1/2 opacity-90"
+            src={darkModeLogo}
+            alt=""
+          />
+          <p className="relative max-w-xs text-lg leading-snug text-[#fcf7ee]/80">
+            Leads, funil, clientes e o agente do WhatsApp num lugar só.
+          </p>
         </div>
         <div className="flex flex-col justify-center w-full p-4 lg:p-8">
           <div className="w-full space-y-6 lg:mx-auto lg:w-[350px]">

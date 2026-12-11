@@ -32,24 +32,17 @@ const Header = () => {
   return (
     <>
       <nav className="grow">
-        <header className="bg-secondary">
+        <header className="barra-marca">
           <div className="px-4">
             <div className="flex justify-between items-center flex-1">
-              <Link
-                to="/"
-                className="flex items-center gap-2 text-secondary-foreground no-underline"
-              >
+              <Link to="/" className="flex items-center gap-2.5 no-underline">
+                {/* a barra é sempre tinta: vale o logo claro nos dois modos */}
                 <img
-                  className="[.light_&]:hidden h-6"
-                  src={darkModeLogo}
-                  alt={title}
+                  className="h-7"
+                  src={darkModeLogo || lightModeLogo}
+                  alt=""
                 />
-                <img
-                  className="[.dark_&]:hidden h-6"
-                  src={lightModeLogo}
-                  alt={title}
-                />
-                <h1 className="text-xl font-semibold">{title}</h1>
+                <h1 className="text-xl font-bold tracking-tight">{title}</h1>
               </Link>
               <div>
                 <nav className="flex">
@@ -116,10 +109,10 @@ const NavigationTab = ({
 }) => (
   <Link
     to={to}
-    className={`px-6 py-3 text-sm font-medium transition-colors border-b-2 ${
+    className={`px-6 py-3.5 text-sm font-semibold transition-colors border-b-2 ${
       isActive
-        ? "text-secondary-foreground border-secondary-foreground"
-        : "text-secondary-foreground/70 border-transparent hover:text-secondary-foreground/80"
+        ? "text-[#fcf7ee] border-[#35c3d3]"
+        : "text-[#fcf7ee]/70 border-transparent hover:text-[#fcf7ee] hover:border-[#fcf7ee]/30"
     }`}
   >
     {label}
