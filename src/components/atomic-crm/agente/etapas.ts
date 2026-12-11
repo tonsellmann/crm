@@ -6,7 +6,12 @@ export const ETAPAS = [
   { value: "fila", label: "Na fila", grupo: "Prospecção" },
   { value: "enviada", label: "1ª mensagem enviada", grupo: "Prospecção" },
   { value: "lembrete", label: "2ª mensagem enviada", grupo: "Prospecção" },
-  { value: "respondeu", label: "Respondeu", grupo: "Conversa" },
+  { value: "respondeu", label: "Aguardando resposta", grupo: "Conversa" },
+  {
+    value: "conversa-sem-resposta",
+    label: "Parou de responder",
+    grupo: "Conversa",
+  },
   { value: "analisando", label: "Analisando", grupo: "Conversa" },
   {
     value: "analisando-lembrete-1",
@@ -56,6 +61,7 @@ export const ETAPAS = [
     label: "Recebeu a proposta e não respondeu",
     grupo: "Conversa",
   },
+  { value: "negociando", label: "Negociando", grupo: "Conversa" },
   { value: "vai-fechar", label: "Vai fechar em data", grupo: "Conversa" },
   { value: "interesse-futuro", label: "Interesse futuro", grupo: "Conversa" },
   { value: "fechou", label: "Em produção", grupo: "Clientes" },
@@ -81,9 +87,10 @@ export const GRUPOS = [
 ] as const;
 
 // Igual a APROVADO no agente.py: com false, o agente guarda a data e avisa você, mas não escreve sozinho.
+// Textos aprovados pelo Ton em 10/12/2026.
 export const RETOMADA_LIBERADA: Record<string, boolean> = {
-  "vai-fechar": false,
-  "interesse-futuro": false,
+  "vai-fechar": true,
+  "interesse-futuro": true,
 };
 export const ETAPAS_COM_DATA = ["vai-fechar", "interesse-futuro"];
 
@@ -96,7 +103,11 @@ export const ACAO_DO_AGENTE: Record<string, string> = {
   enviada: "O agente lê a resposta e responde quando a regra deixa.",
   lembrete: "O agente lê a resposta e responde quando a regra deixa.",
   respondeu:
-    "Conversa com pessoa: o agente não responde, avisa você. Se o lead recusar, ele agradece sozinho.",
+    "Resposta de pessoa que o agente não soube classificar: ele não responde, avisa você. Se o lead recusar, ele agradece sozinho.",
+  "conversa-sem-resposta":
+    "A conversa parou. O agente não escreve; se o lead voltar a escrever, ele avisa você.",
+  negociando:
+    "Você está negociando: o agente não escreve nem cobra. Quando fechar, mude para Vai fechar ou Em produção.",
   analisando:
     "O agente não responde: avisa você quando o lead escrever. Com data escolhida, ele manda o lembrete.",
   "pediu-demo":
@@ -140,11 +151,12 @@ export const ACAO_DO_AGENTE: Record<string, string> = {
 
 // Cada coluna do funil é também uma lista no WhatsApp (o agente mantém as duas iguais).
 export const LISTA_NO_WHATSAPP: Record<string, string> = {
-  respondeu: "Respondeu",
+  respondeu: "Aguardando resposta",
   analisando: "Analisando",
   "pediu-demo": "Interessado",
   "demo-enviada": "Demo enviada",
   "proposta-enviada": "Proposta enviada",
+  negociando: "Negociando",
   "nao-respondeu": "Não respondeu",
   "vai-fechar": "Vai fechar",
   "interesse-futuro": "Interesse futuro",
@@ -152,9 +164,29 @@ export const LISTA_NO_WHATSAPP: Record<string, string> = {
   "esperando-aprovacao": "Esperando aprovação",
   entregue: "Entregue",
 };
-// Onde cada etapa aparece no funil: os lembretes ficam na coluna do assunto, marcados no card.
+// Onde cada etapa aparece no funil, da esquerda (longe de fechar) para a direita (perto de fechar).
+// Os lembretes ficam na coluna do assunto, marcados no card.
 export const COLUNAS_DO_FUNIL = [
-  { value: "respondeu", label: "Respondeu", etapas: ["respondeu"] },
+  {
+    value: "nao-respondeu",
+    label: "Não respondeu",
+    etapas: [
+      "conversa-sem-resposta",
+      "analisando-sem-resposta",
+      "demo-sem-resposta",
+      "proposta-sem-resposta",
+    ],
+  },
+  {
+    value: "interesse-futuro",
+    label: "Interesse futuro",
+    etapas: ["interesse-futuro"],
+  },
+  {
+    value: "respondeu",
+    label: "Aguardando resposta",
+    etapas: ["respondeu"],
+  },
   {
     value: "analisando",
     label: "Analisando",
@@ -175,21 +207,8 @@ export const COLUNAS_DO_FUNIL = [
     label: "Proposta enviada",
     etapas: ["proposta-enviada", "proposta-lembrete-1", "proposta-lembrete-2"],
   },
-  {
-    value: "nao-respondeu",
-    label: "Não respondeu",
-    etapas: [
-      "analisando-sem-resposta",
-      "demo-sem-resposta",
-      "proposta-sem-resposta",
-    ],
-  },
+  { value: "negociando", label: "Negociando", etapas: ["negociando"] },
   { value: "vai-fechar", label: "Vai fechar", etapas: ["vai-fechar"] },
-  {
-    value: "interesse-futuro",
-    label: "Interesse futuro",
-    etapas: ["interesse-futuro"],
-  },
   { value: "fechou", label: "Em produção", etapas: ["fechou"] },
   {
     value: "esperando-aprovacao",
@@ -205,14 +224,15 @@ export const ABAS_DO_FUNIL = [
     value: "vendas",
     label: "Vendas",
     colunas: [
+      "nao-respondeu",
+      "interesse-futuro",
       "respondeu",
       "analisando",
       "pediu-demo",
       "demo-enviada",
       "proposta-enviada",
-      "nao-respondeu",
+      "negociando",
       "vai-fechar",
-      "interesse-futuro",
       "fechou",
     ],
   },
@@ -232,6 +252,8 @@ export const colunaDaEtapa = (etapa?: string | null) =>
 export const etapaAoSoltar = (coluna: string, etapaAtual: string) => {
   if (coluna !== "nao-respondeu") return coluna;
   if (etapaAtual.startsWith("analisando")) return "analisando-sem-resposta";
+  if (etapaAtual === "respondeu" || etapaAtual === "interesse-futuro")
+    return "conversa-sem-resposta";
   return etapaAtual.includes("demo")
     ? "demo-sem-resposta"
     : "proposta-sem-resposta";

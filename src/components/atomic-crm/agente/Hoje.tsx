@@ -27,6 +27,7 @@ const ETAPAS_DO_FUNIL = [
   "analisando-sem-resposta",
   "demo-sem-resposta",
   "proposta-sem-resposta",
+  "negociando",
   "esperando-aprovacao",
 ];
 
@@ -155,6 +156,15 @@ export const Hoje = () => {
           para: `/contacts/${c.id}/show`,
           quando: `${n} de ${total} feitos`,
         })),
+    },
+    {
+      titulo: "Negociação parada",
+      dica: "Em Negociando há 3 dias ou mais sem mudança.",
+      itens: doFunil(
+        ["negociando"],
+        (d) => `parada ${ha(dias(d.updated_at))}`,
+        3,
+      ).filter((i) => i.atrasado),
     },
     {
       titulo: "Cobrar a aprovação",
