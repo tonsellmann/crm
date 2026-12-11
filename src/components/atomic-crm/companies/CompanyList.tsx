@@ -38,6 +38,7 @@ const CompanyListLayout = () => {
     <div className="w-full flex flex-row gap-8">
       <CompanyListFilter />
       <div className="flex flex-col flex-1 gap-4">
+        <ListPagination rowsPerPageOptions={[10, 25, 50, 100]} />
         <ImageList />
       </div>
     </div>
