@@ -79,6 +79,14 @@ export type Company = {
   retomar_em?: string | null;
   lembrete1_em?: string | null;
   lembrete2_em?: string | null;
+  lembrete1_texto?: string | null;
+  lembrete2_texto?: string | null;
+  lembrete1_padrao?: string | null;
+  lembrete2_padrao?: string | null;
+  agendada_em?: string | null;
+  agendada_texto?: string | null;
+  agendada_arquivos?: ArquivoDaMensagem[] | null;
+  agendada_enviada_em?: string | null;
   contrato_token?: string;
   contrato_tipo?: "cpf" | "cnpj" | null;
   dados_contrato?: Record<string, string> | null;
@@ -88,6 +96,14 @@ export type Company = {
   segundo_contato?: string | null;
   enviar_agente?: Record<string, unknown> | null;
 } & Pick<RaRecord, "id">;
+
+// arquivo de mensagem programada: fica na pasta privada "mensagens"; url é o link assinado que o agente baixa
+export type ArquivoDaMensagem = {
+  nome: string;
+  tipo: string;
+  caminho: string;
+  url: string;
+};
 
 export type EmailAndType = {
   email: string;

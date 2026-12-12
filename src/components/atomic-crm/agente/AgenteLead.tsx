@@ -1,6 +1,7 @@
 import { useGetList, useNotify, useRefresh, useUpdate } from "ra-core";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -14,7 +15,8 @@ import {
 } from "@/components/ui/select";
 
 import { AsideSection } from "../misc/AsideSection";
-import type { Company, Deal } from "../types";
+import type { ArquivoDaMensagem, Company, Deal } from "../types";
+import { getSupabaseClient } from "../providers/supabase/supabase";
 import { Contrato } from "../clientes/SecaoContrato";
 import {
   ACAO_DO_AGENTE,
@@ -141,6 +143,12 @@ export const AgenteLead = ({ record }: { record: Company }) => {
                             salvar({ lembrete1_em: doCampo(lembrete1) });
                         }}
                       />
+                      <TextoDoLembrete
+                        n={1}
+                        record={record}
+                        salvar={salvar}
+                        disabled={isPending}
+                      />
                     </div>
                   ) : null}
                   <div className="flex flex-col gap-1">
@@ -160,6 +168,12 @@ export const AgenteLead = ({ record }: { record: Company }) => {
                         if (lembrete2 !== paraCampo(record.lembrete2_em))
                           salvar({ lembrete2_em: doCampo(lembrete2) });
                       }}
+                    />
+                    <TextoDoLembrete
+                      n={2}
+                      record={record}
+                      salvar={salvar}
+                      disabled={isPending}
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">
@@ -254,10 +268,267 @@ export const AgenteLead = ({ record }: { record: Company }) => {
           </div>
         </div>
       </AsideSection>
+      <MensagemProgramada record={record} salvar={salvar} />
       {record.contrato_em || !ANTES_DA_CONVERSA.includes(etapa) ? (
         <ContratoDoLead record={record} />
       ) : null}
     </>
+  );
+};
+
+type Salvar = (data: Partial<Company>) => void;
+
+// O texto padrão vem do agente (ele sabe se trata por você ou vocês); o editado vale só nesta situação.
+const TextoDoLembrete = ({
+  n,
+  record,
+  salvar,
+  disabled,
+}: {
+  n: 1 | 2;
+  record: Company;
+  salvar: Salvar;
+  disabled: boolean;
+}) => {
+  const campo = n === 1 ? "lembrete1_texto" : "lembrete2_texto";
+  const editado = record[campo] ?? null;
+  const padrao =
+    (n === 1 ? record.lembrete1_padrao : record.lembrete2_padrao) ?? "";
+  const [texto, setTexto] = useState(editado ?? padrao);
+  useEffect(() => setTexto(editado ?? padrao), [editado, padrao]);
+  return (
+    <div className="mt-1 flex flex-col gap-1">
+      <label
+        className="text-xs text-muted-foreground"
+        htmlFor={`agente-texto${n}`}
+      >
+        Mensagem do {n}º lembrete{editado ? " (editada por você)" : ""}
+      </label>
+      <Textarea
+        id={`agente-texto${n}`}
+        rows={4}
+        value={texto}
+        placeholder="O texto padrão chega do agente em até 2 minutos. Se escrever aqui, vale o seu."
+        disabled={disabled}
+        onChange={(e) => setTexto(e.target.value)}
+        onBlur={() => {
+          const novo =
+            texto.trim() && texto.trim() !== padrao.trim()
+              ? texto.trim()
+              : null;
+          if (novo !== editado) salvar({ [campo]: novo });
+        }}
+      />
+      {editado && padrao ? (
+        <button
+          type="button"
+          className="self-start text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          disabled={disabled}
+          onClick={() => salvar({ [campo]: null })}
+        >
+          Voltar ao texto padrão
+        </button>
+      ) : null}
+    </div>
+  );
+};
+
+const quandoCurto = (iso: string) => format(new Date(iso), "dd/MM 'às' HH:mm");
+
+// nome do arquivo na pasta: sem acento nem espaço (o WhatsApp mostra o nome original, que vai à parte)
+const nomeSeguro = (nome: string) =>
+  nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\w.-]+/g, "-");
+
+// Mensagem que o agente envia no dia e hora escolhidos, em qualquer situação do lead.
+const MensagemProgramada = ({
+  record,
+  salvar,
+}: {
+  record: Company;
+  salvar: Salvar;
+}) => {
+  const notify = useNotify();
+  const [quando, setQuando] = useState(paraCampo(record.agendada_em));
+  const [texto, setTexto] = useState(record.agendada_texto ?? "");
+  const [arquivos, setArquivos] = useState<ArquivoDaMensagem[]>(
+    record.agendada_arquivos ?? [],
+  );
+  const [novos, setNovos] = useState<File[]>([]);
+  const [subindo, setSubindo] = useState(false);
+  // o CRM se atualiza sozinho: só volta ao que está salvo quando o salvo muda de fato
+  const salvo = JSON.stringify([
+    record.agendada_em,
+    record.agendada_texto,
+    record.agendada_arquivos,
+  ]);
+  useEffect(() => {
+    setQuando(paraCampo(record.agendada_em));
+    setTexto(record.agendada_texto ?? "");
+    setArquivos(record.agendada_arquivos ?? []);
+    setNovos([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [salvo]);
+
+  const subir = async (file: File): Promise<ArquivoDaMensagem> => {
+    const sb = getSupabaseClient();
+    const caminho = `${record.id}/${Date.now()}-${nomeSeguro(file.name)}`;
+    const { error } = await sb.storage
+      .from("mensagens")
+      .upload(caminho, file, { contentType: file.type || undefined });
+    if (error) throw error;
+    const { data, error: erro } = await sb.storage
+      .from("mensagens")
+      .createSignedUrl(caminho, 365 * 24 * 3600);
+    if (erro || !data) throw erro;
+    return { nome: file.name, tipo: file.type, caminho, url: data.signedUrl };
+  };
+
+  const programar = async () => {
+    if (!quando || (!texto.trim() && !arquivos.length && !novos.length)) {
+      notify(
+        "Escolha o dia e a hora e escreva a mensagem ou anexe um arquivo.",
+        { type: "warning" },
+      );
+      return;
+    }
+    setSubindo(true);
+    try {
+      const subidos = await Promise.all(novos.map(subir));
+      salvar({
+        agendada_em: doCampo(quando),
+        agendada_texto: texto.trim() || null,
+        agendada_arquivos: [...arquivos, ...subidos],
+      });
+    } catch {
+      notify("Não consegui subir o arquivo. Tente de novo.", {
+        type: "error",
+      });
+    } finally {
+      setSubindo(false);
+    }
+  };
+
+  return (
+    <AsideSection title="Mensagem programada">
+      <div className="flex max-w-xl flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <label
+            className="text-xs text-muted-foreground"
+            htmlFor="agente-agendada-em"
+          >
+            Enviar em
+          </label>
+          <Input
+            id="agente-agendada-em"
+            type="datetime-local"
+            value={quando}
+            disabled={subindo}
+            onChange={(e) => setQuando(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label
+            className="text-xs text-muted-foreground"
+            htmlFor="agente-agendada-texto"
+          >
+            Mensagem
+          </label>
+          <Textarea
+            id="agente-agendada-texto"
+            rows={5}
+            value={texto}
+            disabled={subindo}
+            onChange={(e) => setTexto(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label
+            className="text-xs text-muted-foreground"
+            htmlFor="agente-agendada-arquivos"
+          >
+            Arquivos (PDF da proposta, vídeo da demonstração, imagem)
+          </label>
+          <Input
+            id="agente-agendada-arquivos"
+            type="file"
+            multiple
+            disabled={subindo}
+            onChange={(e) => {
+              setNovos([...novos, ...Array.from(e.target.files ?? [])]);
+              e.target.value = "";
+            }}
+          />
+          {[...arquivos.map((a) => a.nome), ...novos.map((f) => f.name)].map(
+            (nome, k) => (
+              <div
+                key={`${k}-${nome}`}
+                className="flex items-center justify-between gap-2 text-sm"
+              >
+                <span className="truncate">{nome}</span>
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                  disabled={subindo}
+                  onClick={() =>
+                    k < arquivos.length
+                      ? setArquivos(arquivos.filter((_, i) => i !== k))
+                      : setNovos(
+                          novos.filter((_, i) => i !== k - arquivos.length),
+                        )
+                  }
+                >
+                  Tirar
+                </button>
+              </div>
+            ),
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            disabled={subindo}
+            onClick={programar}
+          >
+            {subindo
+              ? "Subindo os arquivos…"
+              : record.agendada_em
+                ? "Salvar alterações"
+                : "Programar envio"}
+          </Button>
+          {record.agendada_em ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={subindo}
+              onClick={() =>
+                salvar({
+                  agendada_em: null,
+                  agendada_texto: null,
+                  agendada_arquivos: null,
+                })
+              }
+            >
+              Cancelar envio
+            </Button>
+          ) : null}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {record.agendada_em
+            ? `Programada para ${quandoCurto(record.agendada_em)}. `
+            : ""}
+          O agente envia no horário escolhido, em qualquer situação do lead:
+          primeiro o texto, depois os arquivos. A situação não muda sozinha.
+          {record.agendada_enviada_em
+            ? ` Última mensagem programada enviada em ${quandoCurto(record.agendada_enviada_em)}.`
+            : ""}
+        </p>
+      </div>
+    </AsideSection>
   );
 };
 
