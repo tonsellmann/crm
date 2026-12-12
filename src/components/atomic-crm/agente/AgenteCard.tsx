@@ -26,7 +26,8 @@ type Resumo = {
   contatos_24h: number;
 };
 
-const LIMITE_24H = 45; // limite de primeiros contatos do agente (AGENTE-AWS.md)
+// limite de primeiros contatos do agente em 24 h corridas: 45, e 40 no sábado (fila_local.py)
+const limite24h = () => (new Date().getDay() === 6 ? 40 : 45);
 
 const minutos = (iso?: string | null) =>
   iso
@@ -188,7 +189,7 @@ export const AgenteCard = () => {
                 Primeiros contatos nas últimas 24 h
               </dt>
               <dd className="font-medium">
-                {r.contatos_24h} de {LIMITE_24H}
+                {r.contatos_24h} de {limite24h()}
               </dd>
             </div>
             <div>
